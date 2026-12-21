@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台灣物價與通膨分析｜CPI Dashboard (2016=100) 結合統計學專題</title>
+<style>
+:root{
+  --bg:#f5f7fb;--card:#fff;--ink:#182230;--muted:#667085;--line:#e6eaf0;
+  --blue:#3157d5;--teal:#0f9b8e;--orange:#e78a35;--red:#d9534f;--purple:#6d28d9;
+  --soft-blue:#eef4ff;--soft-teal:#ecfdf5;--soft-amber:#fffbeb;--soft-red:#fef2f2;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.68}
+header{padding:42px 20px 34px;background:linear-gradient(130deg,#172554,#3157d5 62%,#0f9b8e);color:white}
+.hero{max-width:1160px;margin:auto}
+.eyebrow{font-size:.82rem;letter-spacing:.12em;opacity:.82}
+.hero h1{font-size:clamp(1.8rem,4vw,2.85rem);line-height:1.2;margin:10px 0}
+.hero p{margin:8px 0;opacity:.92}
+.hero small{opacity:.78;display:block;margin-top:6px}
+main{max-width:1160px;margin:auto;padding:24px 16px 60px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:20px;box-shadow:0 5px 18px #1b2a4410}
+h2{font-size:1.2rem;margin:0 0 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h3{font-size:1.02rem;margin:0 0 8px}
+.muted,.hint{color:var(--muted);font-size:.88rem}
+.controls{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:5px;min-width:140px;flex:1}
+label{font-size:.85rem;font-weight:650;color:#475467}
+select,input,button{font:inherit;border:1px solid #d0d5dd;border-radius:9px;padding:9px 11px;background:white;color:var(--ink)}
+select{width:100%;min-width:0;text-overflow:ellipsis}
+select:focus,input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #3157d520}
+button{cursor:pointer;font-weight:650;transition:transform .08s ease,filter .12s ease}
+button.primary{background:var(--blue);border-color:var(--blue);color:white}
+button.secondary{background:#f8fafc;border-color:#cbd5e1;color:#1e293b}
+button.accent{background:var(--teal);border-color:var(--teal);color:white}
+button:hover{filter:brightness(.97)}
+button:active{transform:translateY(1px)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{padding:16px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(180deg,#fff,#fafbff)}
+.kpi .label{font-size:.82rem;color:var(--muted)}
+.kpi .value{font-size:1.7rem;font-weight:800;margin:3px 0}
+.kpi .desc{font-size:.78rem;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.chart{width:100%;min-height:280px;position:relative}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin-top:6px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.table-header-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.tablewrap{overflow:auto;max-height:430px;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.9rem;white-space:nowrap}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right}
+th{position:sticky;top:0;background:#f1f4fa;cursor:pointer;user-select:none;z-index:2}
+th:hover{background:#e5eaf5}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:center}
+tr.active-row{background:#eef4ff}
+tr.data-row:hover{background:#f8fafc;cursor:pointer}
+.callout{background:var(--soft-blue);border-left:4px solid var(--blue);padding:12px 14px;border-radius:8px;font-size:.9rem}
+.callout.teal{background:var(--soft-teal);border-left-color:var(--teal)}
+.callout.amber{background:var(--soft-amber);border-left-color:var(--orange)}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center}
+.result{font-size:1.95rem;font-weight:800;color:var(--blue);margin:4px 0}
+.quick-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{padding:5px 11px;font-size:.8rem;border-radius:999px;background:#eef2ff;border:1px solid #c7d2fe;color:#3157d5;cursor:pointer}
+.chip:hover{background:#e0e7ff}
+.chip.active{background:var(--blue);color:white;border-color:var(--blue)}
+.year-tabs,.lab-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.ytab,.ltab{padding:7px 13px;font-size:.86rem;border-radius:9px;border:1px solid #d0d5dd;background:#fff;color:#344054}
+.ytab.active,.ltab.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.year-card,.stat-box{border:1px solid var(--line);border-radius:14px;padding:18px;background:linear-gradient(180deg,#fafcff,#fff)}
+.year-grid,.stat-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.stat-metrics.cols3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stat-metrics.cols2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ymetric,.smetric{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+.ymetric .k,.smetric .k{font-size:.78rem;color:var(--muted)}
+.ymetric .v,.smetric .v{font-size:1.25rem;font-weight:800;margin-top:2px}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:700}
+.b-high{background:var(--soft-red);color:#b91c1c}
+.b-mid{background:var(--soft-amber);color:#b45309}
+.b-low{background:var(--soft-teal);color:#047857}
+.b-neg{background:#eff6ff;color:#1d4ed8}
+.b-stat{background:#f3e8ff;color:#6d28d9}
+.b-actual{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
+.b-sim{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa}
+.b-mixed{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.b-note{background:#f8fafc;color:#475569;border:1px solid #e2e8f0}
+.label-legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 14px;font-size:.86rem}
+.compact-table th:first-child,.compact-table td:first-child{text-align:left}
+.compact-table tr.total-row{background:#eef4ff;font-weight:700}
+.pos{color:#b91c1c;font-weight:700}.neg{color:#047857;font-weight:700}
+.monthly-chart{width:100%;height:auto;display:block}
+.tablewrap.scrollx{overflow-x:auto}
+.monthly-table{min-width:860px}
+.monthly-table th,.monthly-table td{text-align:right}
+.monthly-table th:first-child,.monthly-table td:first-child{text-align:center;font-weight:700;position:sticky;left:0;z-index:3;background:#fff;box-shadow:1px 0 0 var(--line)}
+.monthly-table th:first-child{background:#f1f4fa;z-index:4}
+.formula-box{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0;font-size:.95rem}
+.chart-click{cursor:pointer}
+.chart-click:hover{opacity:.82}
+ul{padding-left:20px;margin:6px 0}
+li{margin-bottom:4px}
+.formula{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#f8fafc;border:1px solid var(--line);padding:2px 6px;border-radius:6px;font-size:.85em;color:#0f172a}
+.csv-preview{margin-top:12px;background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.82rem;white-space:pre-wrap;max-height:200px;overflow:auto;display:none}
+.status-msg{font-size:.84rem;color:var(--teal);font-weight:650}
+footer{text-align:center;color:var(--muted);font-size:.82rem;padding:8px 20px 36px}
+a{color:#3157d5}
+@media(max-width:860px){.kpis,.year-grid,.stat-metrics,.grid3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.grid2,.calc{grid-template-columns:1fr}.panel{padding:16px}}
+@media(max-width:460px){.kpis,.year-grid,.stat-metrics,.stat-metrics.cols3,.grid3{grid-template-columns:1fr}.kpi .value{font-size:1.35rem}}
+@media(max-width:760px){
+ main{padding:16px 10px 60px}
+ .panel{padding:14px}
+ .chart{min-height:0}
+ .tablewrap{overflow-x:hidden}
+ table{table-layout:fixed;white-space:normal;font-size:.8rem}
+ th,td{padding:8px 4px;overflow-wrap:anywhere}
+ #dataTable th:nth-child(1),#dataTable td:nth-child(1){width:17%}
+ #dataTable th:nth-child(2),#dataTable td:nth-child(2){width:17%}
+ #dataTable th:nth-child(3),#dataTable td:nth-child(3){width:26%}
+ #dataTable th:nth-child(4),#dataTable td:nth-child(4){width:18%}
+ #dataTable th:nth-child(5),#dataTable td:nth-child(5){width:22%}
+ .monthly-table{table-layout:auto;white-space:nowrap;font-size:.85rem}
+ .monthly-table th,.monthly-table td{padding:8px 10px;overflow-wrap:normal}
+ .field{min-width:120px}
+}
+</style>
+</head>
+<body>
+<header><div class="hero">
+<div class="eyebrow">TAIWAN PRICE &amp; INFLATION OBSERVATORY × STATISTICAL THINKING LAB</div>
+<h1>台灣物價與通膨分析</h1>
+<p>從消費者物價指數（CPI）看懂生活成本的長期變化（2016–2025 近十年｜以 2016 年 = 100.00 換算），並結合統計學 Ch.1–Ch.6 互動分析</p>
+<small>官方統計資料換算｜點選圖表、年份按鈕、統計模組分頁或表格列皆可即時互動分析｜各模組已標示「實際資料分析」或「模擬示範」</small>
+</div></header>
+
+<main>
+<section class="panel" id="sec1">
+<h2>一、資料範圍與整體分析設定 <span class="badge b-actual">實際資料分析</span> <span class="badge b-stat">Ch.1 DCOVA · 篩選與查詢</span></h2>
+<div class="label-legend"><b>資料性質標示：</b><span class="badge b-actual">實際資料分析</span><span>使用主計總處公布 CPI 計算</span><span class="badge b-mixed">實際資料＋情境試算</span><span>以實際 CPI 比例套用使用者輸入</span><span class="badge b-sim">模擬示範</span><span>參數為假設值，僅示範統計方法，不是官方預測</span></div>
+<div class="controls">
+<div class="field"><label for="start">起始年份</label><select id="start" onchange="window.appFilter()" oninput="window.appFilter()">
+<option value="2016" selected>2016年（105年）</option>
+<option value="2017">2017年（106年）</option>
+<option value="2018">2018年（107年）</option>
+<option value="2019">2019年（108年）</option>
+<option value="2020">2020年（109年）</option>
+<option value="2021">2021年（110年）</option>
+<option value="2022">2022年（111年）</option>
+<option value="2023">2023年（112年）</option>
+<option value="2024">2024年（113年）</option>
+<option value="2025">2025年（114年）</option>
+</select></div>
+<div class="field"><label for="end">結束年份</label><select id="end" onchange="window.appFilter()" oninput="window.appFilter()">
+<option value="2016">2016年（105年）</option>
+<option value="2017">2017年（106年）</option>
+<option value="2018">2018年（107年）</option>
+<option value="2019">2019年（108年）</option>
+<option value="2020">2020年（109年）</option>
+<option value="2021">2021年（110年）</option>
+<option value="2022">2022年（111年）</option>
+<option value="2023">2023年（112年）</option>
+<option value="2024">2024年（113年）</option>
+<option value="2025" selected>2025年（114年）</option>
+</select></div>
+<div class="field"><label for="metric">折線圖指標</label><select id="metric" onchange="window.appRender()" oninput="window.appRender()">
+<option value="rate" selected>CPI 年增率（%）</option>
+<option value="index">CPI 指數（2016年=100）</option>
+</select></div>
+<button type="button" class="primary" onclick="window.appFilter()">更新分析</button>
+<button type="button" class="secondary" onclick="window.appReset()">重設全區間</button>
+</div>
+<div class="quick-btns">
+<span class="muted" style="align-self:center">快速區間：</span>
+<button type="button" class="chip active" data-range="2016-2025" onclick="window.appSetRange(2016,2025)">近10年 (2016–2025)</button>
+<button type="button" class="chip" data-range="2021-2025" onclick="window.appSetRange(2021,2025)">近5年 (2021–2025)</button>
+<button type="button" class="chip" data-range="2016-2020" onclick="window.appSetRange(2016,2020)">疫情前至2020 (2016–2020)</button>
+<button type="button" class="chip" data-range="2022-2024" onclick="window.appSetRange(2022,2024)">高通膨期 (2022–2024)</button>
+</div>
+<p class="hint" id="rangeHint">目前顯示：2016 至 2025 年（共 10 個完整年度），全部指數以 2016 年 = 100.00 為基準換算。</p>
+</section>
+
+<section class="panel" id="sec2">
+<h2>二、整體物價概況（區間彙總｜2016年=100） <span class="badge b-actual">實際資料分析</span> <span class="badge b-stat">Ch.3 集中趨勢與極值</span></h2>
+<div class="kpis" id="kpis"></div>
+</section>
+
+<div class="grid2">
+<section class="panel">
+<h2 id="trendTitle">CPI 年增率趨勢（%） <span class="badge b-actual">實際資料分析</span> <span class="badge b-stat">Ch.2 時間序列圖</span></h2>
+<div class="chart" id="trendBox"></div>
+<div class="legend" id="trendLegend"></div>
+</section>
+
+<section class="panel">
+<h2>年度 CPI 指數變化（2016年=100） <span class="badge b-actual">實際資料分析</span> <span class="badge b-stat">Ch.2 數值與尺度視覺化</span></h2>
+<div class="chart" id="barBox"></div>
+<p class="hint">指數以 2016 年平均 = 100.00（點選任一長條可切換單年深度分析；統計學上留意縱軸刻度與基準定義避免誤讀）。</p>
+</section>
+</div>
+
+<section class="panel" id="sec3">
+<h2>三、單一年度深度分析（逐年檢視 2016–2025） <span class="badge b-actual">實際資料分析</span> <span class="badge b-stat">Ch.3 Z-Score 與相對位置</span></h2>
+<p class="hint">點選下方任一年份按鈕、下拉選單、圖表資料點或資料表列，即可檢視該年度的 CPI 指數（2016=100）、年增率、排名、Z 分數與背景解讀。</p>
+<div class="controls" style="margin-bottom:12px">
+<div class="field" style="flex:1 1 240px;max-width:340px;min-width:220px"><label for="singleYear">選擇要分析的單一年份</label><select id="singleYear" onchange="window.appYear(this.value)" oninput="window.appYear(this.value)">
+<option value="2016">2016年（民國105年）</option>
+<option value="2017">2017年（民國106年）</option>
+<option value="2018">2018年（民國107年）</option>
+<option value="2019">2019年（民國108年）</option>
+<option value="2020">2020年（民國109年）</option>
+<option value="2021">2021年（民國110年）</option>
+<option value="2022">2022年（民國111年）</option>
+<option value="2023">2023年（民國112年）</option>
+<option value="2024">2024年（民國113年）</option>
+<option value="2025" selected>2025年（民國114年）</option>
+</select></div>
+<button type="button" class="secondary" onclick="window.appStepYear(-1)">← 上一年</button>
+<button type="button" class="secondary" onclick="window.appStepYear(1)">下一年 →</button>
+</div>
+<div class="year-tabs" id="yearTabs">
+<button type="button" class="ytab" data-y="2016" onclick="window.appYear(2016)">2016</button>
+<button type="button" class="ytab" data-y="2017" onclick="window.appYear(2017)">2017</button>
+<button type="button" class="ytab" data-y="2018" onclick="window.appYear(2018)">2018</button>
+<button type="button" class="ytab" data-y="2019" onclick="window.appYear(2019)">2019</button>
+<button type="button" class="ytab" data-y="2020" onclick="window.appYear(2020)">2020</button>
+<button type="button" class="ytab" data-y="2021" onclick="window.appYear(2021)">2021</button>
+<button type="button" class="ytab" data-y="2022" onclick="window.appYear(2022)">2022</button>
+<button type="button" class="ytab" data-y="2023" onclick="window.appYear(2023)">2023</button>
+<button type="button" class="ytab" data-y="2024" onclick="window.appYear(2024)">2024</button>
+<button type="button" class="ytab active" data-y="2025" onclick="window.appYear(2025)">2025</button>
+</div>
+<div class="year-card" id="yearDetailCard"></div>
+</section>
+
+<section class="panel" id="sec4">
+<div class="table-header-row">
+<h2 style="margin:0">四、年度資料表（2016–2025｜2016年=100） <span class="badge b-actual">實際資料分析</span> <span class="badge b-stat">Ch.1–Ch.2 排序與資料匯出</span></h2>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<button type="button" class="secondary" onclick="window.appToggleCsvPreview()">預覽 CSV</button>
+<button type="button" class="secondary" onclick="window.appCopyCsv()">複製 CSV</button>
+<button type="button" class="primary" onclick="window.appExport()">匯出目前區間 CSV</button>
+</div>
+</div>
+<p class="hint">點選欄位標題可切換升冪／降冪排序；點選任一年度列可直接切換上方「單一年度深度分析」。 <span class="status-msg" id="exportStatus"></span></p>
+<div class="tablewrap"><table id="dataTable"><thead><tr>
+<th data-k="year" onclick="window.appSort('year')">西元年 ↕</th>
+<th data-k="roc" onclick="window.appSort('roc')">民國年 ↕</th>
+<th data-k="index" onclick="window.appSort('index')">CPI 指數 (2016=100) ↕</th>
+<th data-k="rate" onclick="window.appSort('rate')">年增率（%）↕</th>
+<th data-k="cum" onclick="window.appSort('cum')">區間累計漲幅（%）↕</th>
+</tr></thead><tbody></tbody></table></div>
+<div class="csv-preview" id="csvPreview"></div>
+</section>
+
+
+<section class="panel" id="secRaw">
+<h2>四之二、原始 CPI 表與換基公式 <span class="badge b-actual">實際資料分析</span> <span class="badge b-stat">原始資料透明化</span></h2>
+<p class="hint">下表左欄為主計總處公布的官方原始指數（2021 年平均＝100）；本頁圖表使用的 2016＝100 指數，是把每一年原始指數同除以 2016 年原始指數後再乘以 100 的等比例換基結果。</p>
+<div class="formula-box">
+<b>換基公式：</b><span class="formula">CPI<sub>t</sub><sup>(2016=100)</sup> ＝ CPI<sub>t</sub><sup>(2021=100)</sup> ÷ CPI<sub>2016</sub><sup>(2021=100)</sup> × 100 ＝ CPI<sub>t</sub><sup>(2021=100)</sup> ÷ 95.86 × 100</span><br>
+<b>範例（2025 年）：</b><span class="formula">109.60 ÷ 95.86 × 100 ＝ 114.33</span>，表示 2025 年平均物價比 2016 年高約 14.33%。<br>
+<b>重要性質：</b>換基只是同乘一個固定倍數，不改變年增率；例如 2025 年年增率仍為 <span class="formula">109.60 ÷ 107.81 − 1 ＝ 1.66%</span>。表中數值四捨五入至小數點後兩位，逐年反算可能有 0.01 的尾差。
+</div>
+
+<h3>換基前後數字例子（逐筆對照）</h3>
+<div class="tablewrap scrollx"><table class="compact-table"><thead><tr><th>期間</th><th>換基前：官方指數（2021年平均＝100）</th><th>換算過程</th><th>換基後：本頁指數（2016年平均＝100）</th><th>怎麼讀</th></tr></thead><tbody>
+<tr><td>2016 年平均</td><td>95.86</td><td>95.86 ÷ 95.86 × 100</td><td>100.00</td><td>基期本身，定義為 100</td></tr>
+<tr><td>2021 年平均（官方基期）</td><td>100.00</td><td>100.00 ÷ 95.86 × 100</td><td>104.32</td><td>2021 年物價比 2016 年平均高約 4.32%</td></tr>
+<tr><td>2025 年平均</td><td>109.60</td><td>109.60 ÷ 95.86 × 100</td><td>114.33</td><td>2025 年物價比 2016 年平均高約 14.33%</td></tr>
+<tr><td>2016 年 1 月（月資料）</td><td>94.05</td><td>94.05 ÷ 95.86 × 100</td><td>98.11</td><td>低於 2016 年平均約 1.89%，所以不是 100</td></tr>
+<tr><td>2025 年 12 月（月資料）</td><td>110.24</td><td>110.24 ÷ 95.86 × 100</td><td>115.00</td><td>比 2016 年平均物價高約 15.00%</td></tr>
+</tbody></table></div>
+<p class="hint"><b>年增率不變的驗算：</b>2025 年年增率用換基前算為 109.60 ÷ 107.81 − 1 ＝ 1.66%；用換基後算為 114.33 ÷ 112.47 − 1 ＝ 1.66%（尾差來自四捨五入）。換基改變的是「跟哪一年比」的呈現基準，不改變物價本身的漲跌速度。</p>
+<div class="tablewrap"><table class="compact-table"><thead><tr><th>年份</th><th>原始 CPI（2021＝100）</th><th>換基後 CPI（2016＝100）</th><th>年增率</th></tr></thead><tbody>
+<tr><td>2016（民國105年）</td><td>95.86</td><td>100.00</td><td class="pos">+1.40%</td></tr>
+<tr><td>2017（民國106年）</td><td>96.45</td><td>100.62</td><td class="pos">+0.62%</td></tr>
+<tr><td>2018（民國107年）</td><td>97.76</td><td>101.98</td><td class="pos">+1.36%</td></tr>
+<tr><td>2019（民國108年）</td><td>98.30</td><td>102.55</td><td class="pos">+0.55%</td></tr>
+<tr><td>2020（民國109年）</td><td>98.07</td><td>102.31</td><td class="neg">-0.23%</td></tr>
+<tr><td>2021（民國110年）</td><td>100.00</td><td>104.32</td><td class="pos">+1.97%</td></tr>
+<tr><td>2022（民國111年）</td><td>102.95</td><td>107.40</td><td class="pos">+2.95%</td></tr>
+<tr><td>2023（民國112年）</td><td>105.51</td><td>110.07</td><td class="pos">+2.49%</td></tr>
+<tr><td>2024（民國113年）</td><td>107.81</td><td>112.47</td><td class="pos">+2.18%</td></tr>
+<tr><td>2025（民國114年）</td><td>109.60</td><td>114.33</td><td class="pos">+1.66%</td></tr>
+</tbody></table></div>
+<p class="hint">資料來源：行政院主計總處消費者物價指數年平均資料；原始基期 2021 年（民國 110 年）平均＝100。</p>
+</section>
+
+
+<section class="panel" id="secMonthlyCategory">
+<h2>四之三、2016–2025 月資料（2016 年平均＝100）與分類 CPI 比較 <span class="badge b-actual">實際資料分析</span> <span class="badge b-stat">120 個月 × 七大類</span></h2>
+<div class="formula-box">
+<b>月資料換基公式：</b><span class="formula">每月 CPI<sup>(2016年平均=100)</sup> ＝ 官方每月 CPI<sup>(2021=100)</sup> ÷ 95.86 × 100</span><br>
+分母 95.86 是 2016 年 12 個月官方指數的年平均，因此 <b>2016 年 12 個月的換基指數平均為 100.00（四捨五入後）</b>，與年度圖表的基期定義一致；這不是把 2016 年 1 月設為 100，所以 2016 年各月會在 100 上下波動。範例：2025 年 12 月 <span class="formula">110.24 ÷ 95.86 × 100 ＝ 115.00</span>，表示比 2016 年平均物價高約 15.00%。
+</div>
+<h3>每月 CPI 指數走勢（2016/01–2025/12，2016 年平均＝100）</h3>
+<svg class="monthly-chart" viewBox="0 0 900 340" role="img" aria-label="2016至2025年每月CPI指數折線圖，2016年平均等於100"><line x1="55" y1="243.6" x2="880" y2="243.6" stroke="#d9534f" stroke-dasharray="6 4"/><text x="47" y="247.6" text-anchor="end" font-size="12" fill="#667085">100</text><line x1="55" y1="179.3" x2="880" y2="179.3" stroke="#e6eaf0" /><text x="47" y="183.3" text-anchor="end" font-size="12" fill="#667085">105</text><line x1="55" y1="115.0" x2="880" y2="115.0" stroke="#e6eaf0" /><text x="47" y="119.0" text-anchor="end" font-size="12" fill="#667085">110</text><line x1="55" y1="50.7" x2="880" y2="50.7" stroke="#e6eaf0" /><text x="47" y="54.7" text-anchor="end" font-size="12" fill="#667085">115</text><polyline points="55.0,267.8 61.9,243.3 68.9,251.2 75.8,247.1 82.7,252.0 89.7,247.5 96.6,244.5 103.5,245.0 110.5,239.1 117.4,220.5 124.3,226.0 131.3,239.3 138.2,239.5 145.1,244.1 152.1,248.9 159.0,245.9 165.9,244.4 172.9,234.6 179.8,234.6 186.7,232.7 193.7,232.8 200.6,224.8 207.5,221.6 214.5,223.6 221.4,228.0 228.3,215.8 235.3,228.5 242.2,220.1 249.1,221.8 256.1,216.5 263.0,211.9 269.9,212.7 276.8,210.6 283.8,209.6 290.7,217.8 297.6,224.4 304.6,225.7 311.5,213.0 318.4,221.3 325.4,211.5 332.3,209.6 339.2,205.3 346.2,206.8 353.1,207.1 360.0,205.1 367.0,204.8 373.9,210.2 380.8,209.4 387.8,201.5 394.7,215.7 401.6,221.6 408.6,224.3 415.5,225.6 422.4,215.1 429.4,213.5 436.3,211.5 443.2,212.7 450.2,208.3 457.1,209.0 464.0,208.8 471.0,204.0 477.9,197.6 484.8,205.6 491.8,196.8 498.7,193.7 505.6,191.1 512.6,188.4 519.5,180.7 526.4,178.5 533.4,174.6 540.3,171.4 547.2,174.1 554.2,166.5 561.1,166.6 568.0,162.3 575.0,151.8 581.9,148.3 588.8,143.1 595.8,143.5 602.7,144.6 609.6,141.2 616.6,137.5 623.5,139.5 630.4,137.3 637.4,124.9 644.3,133.6 651.2,130.1 658.2,119.5 665.1,120.4 672.0,118.8 678.9,117.5 685.9,109.6 692.8,100.6 699.7,95.2 706.7,99.3 713.6,99.8 720.5,99.7 727.5,90.7 734.4,100.1 741.3,92.1 748.3,89.1 755.2,84.6 762.1,81.8 769.1,76.2 776.0,74.6 782.9,71.0 789.9,69.5 796.8,69.7 803.7,61.4 810.7,67.3 817.6,66.7 824.5,62.9 831.5,66.9 838.4,65.1 845.3,59.7 852.3,53.0 859.2,56.3 866.1,49.5 873.1,51.8 880.0,50.7" fill="none" stroke="#3157d5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="880.0" cy="50.7" r="4" fill="#d9534f"/><text x="876.0" y="40.7" text-anchor="end" font-size="13" font-weight="700" fill="#182230">2025/12：115.00</text><line x1="55.0" y1="295" x2="55.0" y2="301" stroke="#98a2b3"/><text x="55.0" y="319" text-anchor="middle" font-size="12" fill="#667085">2016</text><line x1="138.2" y1="295" x2="138.2" y2="301" stroke="#98a2b3"/><text x="138.2" y="319" text-anchor="middle" font-size="12" fill="#667085">2017</text><line x1="221.4" y1="295" x2="221.4" y2="301" stroke="#98a2b3"/><text x="221.4" y="319" text-anchor="middle" font-size="12" fill="#667085">2018</text><line x1="304.6" y1="295" x2="304.6" y2="301" stroke="#98a2b3"/><text x="304.6" y="319" text-anchor="middle" font-size="12" fill="#667085">2019</text><line x1="387.8" y1="295" x2="387.8" y2="301" stroke="#98a2b3"/><text x="387.8" y="319" text-anchor="middle" font-size="12" fill="#667085">2020</text><line x1="471.0" y1="295" x2="471.0" y2="301" stroke="#98a2b3"/><text x="471.0" y="319" text-anchor="middle" font-size="12" fill="#667085">2021</text><line x1="554.2" y1="295" x2="554.2" y2="301" stroke="#98a2b3"/><text x="554.2" y="319" text-anchor="middle" font-size="12" fill="#667085">2022</text><line x1="637.4" y1="295" x2="637.4" y2="301" stroke="#98a2b3"/><text x="637.4" y="319" text-anchor="middle" font-size="12" fill="#667085">2023</text><line x1="720.5" y1="295" x2="720.5" y2="301" stroke="#98a2b3"/><text x="720.5" y="319" text-anchor="middle" font-size="12" fill="#667085">2024</text><line x1="803.7" y1="295" x2="803.7" y2="301" stroke="#98a2b3"/><text x="803.7" y="319" text-anchor="middle" font-size="12" fill="#667085">2025</text></svg>
+<p class="hint">紅色虛線為基期水準 100。月指數未經季節調整，春節落點、蔬果天候等因素會造成月與月之間的波動；比較通膨速度時應同時看下表可匯出的年增率。2017–2025 年每月年增率最高為 2022 年 6 月的 3.59%，最低為 2020 年 5 月的 -1.21%（由官方月指數計算）。</p>
+<div class="table-header-row">
+<h3 style="margin:0">每月 CPI 指數表（2016–2025，共 120 個月）</h3>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<button type="button" class="chip active" id="monthlyRebasedBtn" onclick="window.appMonthlyMode('rebased')">換基後（2016年平均＝100）</button>
+<button type="button" class="chip" id="monthlyRawBtn" onclick="window.appMonthlyMode('raw')">原始（2021＝100）</button>
+<button type="button" class="primary" onclick="window.appExportMonthly()">匯出月資料 CSV</button>
+</div>
+</div>
+<p class="hint" id="monthlyModeHint">目前顯示換基後指數（2016 年平均＝100）；手機上表格可左右滑動查看 1–12 月。CSV 含年月、原始指數、換基指數與年增率。</p>
+<div class="tablewrap scrollx"><table class="compact-table monthly-table" id="monthlyTable"><thead><tr><th>年份</th><th>1月</th><th>2月</th><th>3月</th><th>4月</th><th>5月</th><th>6月</th><th>7月</th><th>8月</th><th>9月</th><th>10月</th><th>11月</th><th>12月</th><th>年平均</th></tr></thead><tbody></tbody></table></div>
+<h3 style="margin-top:20px">七大類 CPI 年增率：2025 年全年平均 vs 2025 年 12 月</h3>
+<div class="tablewrap"><table class="compact-table"><thead><tr><th>類別</th><th>2025 年全年平均</th><th>2025 年 12 月</th></tr></thead><tbody>
+<tr class="total-row"><td>CPI 總指數</td><td><span class="pos">+1.66%</span></td><td><span class="pos">+1.31%</span></td></tr>
+<tr><td>食物類</td><td><span class="pos">+3.02%</span></td><td><span class="pos">+1.24%</span></td></tr>
+<tr><td>雜項類</td><td><span class="pos">+2.69%</span></td><td><span class="pos">+3.34%</span></td></tr>
+<tr><td>居住類</td><td><span class="pos">+1.93%</span></td><td><span class="pos">+1.86%</span></td></tr>
+<tr><td>醫藥保健類</td><td><span class="pos">+1.90%</span></td><td><span class="pos">+1.53%</span></td></tr>
+<tr><td>教養娛樂類</td><td><span class="pos">+1.15%</span></td><td><span class="pos">+1.69%</span></td></tr>
+<tr><td>衣著類</td><td><span class="neg">-0.42%</span></td><td><span class="pos">+0.98%</span></td></tr>
+<tr><td>交通及通訊類</td><td><span class="neg">-0.99%</span></td><td><span class="neg">-1.36%</span></td></tr>
+</tbody></table></div>
+<ul>
+<li><b>全年壓力主要來自食物類（+3.02%）與雜項類（+2.69%）</b>，高於總指數 +1.66%；居住類 +1.93%、醫藥保健類 +1.90% 也高於整體。</li>
+<li><b>交通及通訊類全年 −0.99%、衣著類 −0.42%</b>，是拉低整體漲幅的類別；但衣著類 12 月已轉為 +0.98%，顯示單月與全年平均方向可以不同。</li>
+<li><b>12 月雜項類升至 +3.34%</b>，主計總處指出主要受國際金價走高、金飾及珠寶等個人隨身用品上漲影響；食物類 12 月則降至 +1.24%，與全年 +3.02% 形成對比。</li>
+</ul>
+
+<h3>七大類權重 10 年變化（2016–2025）</h3>
+<p>權重（權數）不是重要性評分，而是<b>該類支出占家庭消費支出的比重</b>。下表為 2016–2025 每一年實際採用的七大類權重（官方以千分比公布，表內換算為百分比），不是單一年份的快照。</p>
+<div class="tablewrap scrollx"><table class="compact-table"><thead><tr><th>年份</th><th>食物類</th><th>衣著類</th><th>居住類</th><th>交通及通訊類</th><th>醫藥保健類</th><th>教養娛樂類</th><th>雜項類</th><th>合計</th></tr></thead><tbody>
+<tr><td>2016（民國105年）</td><td>25.19%</td><td>3.77%</td><td>27.14%</td><td>15.34%</td><td>4.92%</td><td>16.84%</td><td>6.80%</td><td>100.00%</td></tr>
+<tr><td>2017（民國106年）</td><td>25.19%</td><td>3.77%</td><td>27.14%</td><td>15.34%</td><td>4.92%</td><td>16.84%</td><td>6.80%</td><td>100.00%</td></tr>
+<tr><td>2018（民國107年）</td><td>23.73%</td><td>4.58%</td><td>22.70%</td><td>15.31%</td><td>4.29%</td><td>14.73%</td><td>14.67%</td><td>100.00%</td></tr>
+<tr><td>2019（民國108年）</td><td>23.72%</td><td>4.62%</td><td>22.61%</td><td>15.23%</td><td>4.42%</td><td>14.46%</td><td>14.94%</td><td>100.00%</td></tr>
+<tr><td>2020（民國109年）</td><td>24.05%</td><td>4.95%</td><td>22.36%</td><td>14.77%</td><td>4.46%</td><td>13.63%</td><td>15.78%</td><td>100.00%</td></tr>
+<tr><td>2021（民國110年）</td><td>24.31%</td><td>5.02%</td><td>22.14%</td><td>14.35%</td><td>4.45%</td><td>13.72%</td><td>16.02%</td><td>100.00%</td></tr>
+<tr><td>2022（民國111年）</td><td>24.76%</td><td>5.24%</td><td>23.49%</td><td>13.54%</td><td>4.68%</td><td>11.95%</td><td>16.34%</td><td>100.00%</td></tr>
+<tr><td>2023（民國112年）</td><td>25.44%</td><td>5.30%</td><td>24.23%</td><td>14.39%</td><td>4.78%</td><td>12.87%</td><td>12.98%</td><td>100.00%</td></tr>
+<tr><td>2024（民國113年）</td><td>26.75%</td><td>5.53%</td><td>22.77%</td><td>14.47%</td><td>4.74%</td><td>13.25%</td><td>12.50%</td><td>100.00%</td></tr>
+<tr><td>2025（民國114年）</td><td>25.63%</td><td>5.70%</td><td>22.65%</td><td>15.09%</td><td>5.41%</td><td>14.12%</td><td>11.40%</td><td>100.00%</td></tr>
+</tbody></table></div>
+<ul>
+<li><b>2016–2017 年權重相同</b>，因為當時仍採 2011 年基期的固定權數；2018 年起改為 2016 年基期並逐年更新權數，2023 年起再改為 2021 年基期。</li>
+<li><b>2018 年出現大跳動不是消費一夕改變</b>，而是基期改編與分類、權數結構修訂：雜項類由 6.80% 跳升至 14.67%，居住類由 27.14% 降至 22.70%，教養娛樂類由 16.84% 降至 14.73%。跨越改編年份比較權重時，必須註明這個斷點。</li>
+<li><b>2023 年改編同樣造成斷點</b>：雜項類由 16.34% 降至 12.98%（主要因剔除具儲蓄性質的人壽保險服務費用），居住類升至 24.23%、教養娛樂類回升至 12.87%。</li>
+<li><b>十年趨勢</b>：食物類大致維持在 23.7%–26.8%，2024 年最高（26.75%）；衣著類由 3.77% 逐年升至 5.70%；醫藥保健類在 4.3%–4.9% 間，2025 年升至 5.41%；教養娛樂類在疫情期間降至 2022 年的 11.95%，之後回升至 2025 年的 14.12%。食物與居住合計長期接近或超過一半，是牽動總 CPI 的兩大來源。</li>
+</ul>
+<p>以 2025 年為例看權重如何影響總指數：</p>
+<ul>
+<li><b>同樣漲 1%，影響差很多：</b>食物類漲 1% 約拉動總 CPI 0.26 個百分點，醫藥保健類漲 1% 只約拉動 0.05 個百分點，前者約為後者的 4.7 倍。這就是為什麼菜價、外食、房租的新聞特別容易牽動整體通膨數字。</li>
+<li><b>漲幅大不等於貢獻大：</b>2025 年 12 月雜項類漲幅最高（+3.34%），但權重只有 11.40%，貢獻約 +0.38 個百分點；居住類只漲 +1.86%，因權重 22.65%，貢獻約 +0.42 個百分點，反而更大。</li>
+<li><b>全年來看</b>，食物類貢獻約 +0.77 個百分點，是 2025 年總漲幅 +1.66% 的最大來源；交通及通訊類則貢獻約 −0.15 個百分點，把總漲幅往下拉。</li>
+<li><b>體感差異的來源：</b>權重是「平均家庭」的支出結構。租屋族、外食族、常開車或有醫療支出的人，自己的消費籃權重和官方不同，感受到的通膨自然會和公布數字不一樣。</li>
+</ul>
+<p class="hint">貢獻度以「權重 × 年增率」近似計算，七類加總與總指數年增率會有小幅尾差（權數逐年更新、指數銜接與四捨五入），正式數字以主計總處公布的影響百分點為準。10 年權重逐年取自主計總處各年 12 月「物價變動概況」表 1 消費者物價指數變動分析表之權數（千分比）換算為百分比，每年七類加總均為 100%（四捨五入尾差 0.01% 以內）。</p>
+<p class="hint">資料來源：行政院主計總處《物價統計月報》表 1-8「消費者物價指數銜接表（未經季節調整）」（官方基期 2021＝100）之 2016–2025 每月總指數，換基為 2016 年平均＝100；分類年增率依主計總處「114 年 12 月物價變動概況」及 2025 年全年 CPI 統計整理。以上均為實際公布資料，非模擬值；主計總處說明最近 3 個月資料可能因受查者延誤或更正報價而修正。</p>
+</section>
+
+
+<div class="grid2">
+<section class="panel" id="sec5">
+<h2>五、通膨對每月生活費的影響試算 <span class="badge b-mixed">實際資料＋情境試算</span> <span class="badge b-stat">Ch.5–Ch.6 線性轉換 Y=aX+b</span></h2>
+<div class="calc">
+<div>
+<label for="budget">起始年份每月生活支出（元）</label>
+<input id="budget" type="number" min="0" step="500" value="25000" oninput="window.appCalc()" onchange="window.appCalc()" onkeyup="window.appCalc()" style="width:100%;margin:6px 0 8px">
+<div class="quick-btns" style="margin:0 0 12px">
+<button type="button" class="chip" onclick="window.appSetBudget(15000)">$15,000</button>
+<button type="button" class="chip active" onclick="window.appSetBudget(25000)">$25,000</button>
+<button type="button" class="chip" onclick="window.appSetBudget(40000)">$40,000</button>
+<button type="button" class="chip" onclick="window.appSetBudget(60000)">$60,000</button>
+</div>
+<label for="fromYear">比較起始年份</label>
+<select id="fromYear" onchange="window.appCalc()" oninput="window.appCalc()" style="width:100%;margin:6px 0 12px">
+<option value="2016" selected>2016年（105年）</option>
+<option value="2017">2017年（106年）</option>
+<option value="2018">2018年（107年）</option>
+<option value="2019">2019年（108年）</option>
+<option value="2020">2020年（109年）</option>
+<option value="2021">2021年（110年）</option>
+<option value="2022">2022年（111年）</option>
+<option value="2023">2023年（112年）</option>
+<option value="2024">2024年（113年）</option>
+<option value="2025">2025年（114年）</option>
+</select>
+<label for="toYear">比較結束年份</label>
+<select id="toYear" onchange="window.appCalc()" oninput="window.appCalc()" style="width:100%;margin:6px 0 12px">
+<option value="2016">2016年（105年）</option>
+<option value="2017">2017年（106年）</option>
+<option value="2018">2018年（107年）</option>
+<option value="2019">2019年（108年）</option>
+<option value="2020">2020年（109年）</option>
+<option value="2021">2021年（110年）</option>
+<option value="2022">2022年（111年）</option>
+<option value="2023">2023年（112年）</option>
+<option value="2024">2024年（113年）</option>
+<option value="2025" selected>2025年（114年）</option>
+</select>
+<button type="button" class="primary" onclick="window.appCalc()">計算購買力變化</button>
+</div>
+<div>
+<div class="muted">若維持相同購買力，估算每月支出需調整至</div>
+<div class="result" id="calcResult">$28,583</div>
+<div class="muted" id="calcDetail"></div>
+<div class="callout teal" style="margin-top:12px" id="linearStatBox"></div>
+</div>
+</div>
+<p class="hint">此為 CPI 指數比例試算，僅作概念說明；個人消費結構與官方平均家庭權重不同。</p>
+</section>
+
+<section class="panel">
+<h2>怎麼解讀通膨？ <span class="badge b-note">概念說明</span> <span class="badge b-stat">Ch.1 尺度與概念辨析</span></h2>
+<ul>
+<li><b>CPI 指數（2016=100）：</b>以 2016 年為基準 100.00，可直接看出各年度生活成本相較 2016 年增加了多少百分比。</li>
+<li><b>年增率（等距尺度 Interval Scale）：</b>本年平均 CPI 相較去年平均 CPI 的百分比變化；差值有意義，但 0% 為相對基準非絕對零點。</li>
+<li><b>通膨不等於物價下跌：</b>年增率下降通常表示價格上漲速度放慢，不代表價格回到過去。</li>
+<li><b>核心 CPI：</b>排除蔬果及能源等價格波動較大的項目，用來觀察較持續的物價趨勢。</li>
+</ul>
+<div class="callout">例：2025 年 CPI 指數為 114.33，代表 2016 年花 100 元能買到的東西，2025 年平均需要花 114.33 元。</div>
+</section>
+</div>
+
+<section class="panel" id="statLab">
+<h2>六、統計學專題互動實驗室（結合《統計一》Ch.1–Ch.6） <span class="badge b-mixed">實際資料／模擬示範（依分頁標示）</span> <span class="badge b-stat">即時連動目前區間</span></h2>
+<p class="hint">點選下方任一統計學主題分頁，即可針對<strong>目前所選區間（第 1 節設定）</strong>或輸入自訂參數，即時查看公式、計算結果、盒鬚圖／直方圖視覺化與《統計一》課本／板書對應。</p>
+
+<div class="lab-tabs" id="labTabs">
+<button type="button" class="ltab active" data-lab="ch3" onclick="window.appLab('ch3')">Ch.3 描述統計・盒鬚圖・CV</button>
+<button type="button" class="ltab" data-lab="ch2" onclick="window.appLab('ch2')">Ch.2 次數分配・直方圖・圖表規範</button>
+<button type="button" class="ltab" data-lab="ch4" onclick="window.appLab('ch4')">Ch.4 經驗機率・條件機率・貝氏更新</button>
+<button type="button" class="ltab" data-lab="ch56" onclick="window.appLab('ch56')">Ch.5–Ch.6 線性轉換・常態分佈模擬</button>
+<button type="button" class="ltab" data-lab="map" onclick="window.appLab('map')">全章節對應總覽（Ch.1–Ch.6）</button>
+</div>
+
+<div class="stat-box" id="labContent"></div>
+</section>
+
+<section class="panel">
+<h2>七、自動分析與研究發現 <span class="badge b-actual">實際資料分析</span> <span class="badge b-stat">客觀數據 × 審慎解讀</span></h2>
+<ul id="findings"></ul>
+</section>
+
+
+<section class="panel" id="secAudit">
+<h2>每張圖的資料口徑與查核過程 <span class="badge b-note">方法與出處</span> <span class="badge b-stat">可重現性說明</span></h2>
+<p class="hint">下表逐圖說明資料從哪裡來、用什麼口徑計算、以及上線前怎麼查核。口徑一致性原則：所有指數圖統一以 2016 年平均＝100 呈現，官方原始基期為 2021 年平均＝100，換算公式為原始指數 ÷ 95.86 × 100。</p>
+<div class="tablewrap scrollx"><table class="compact-table"><thead><tr><th>圖表／模組</th><th>資料口徑</th><th>查核過程</th></tr></thead><tbody>
+<tr><td>年度 CPI 年增率趨勢圖</td><td>2016–2025 共 10 個年度年增率（%），實際資料；年增率不受換基影響</td><td>逐年以官方年平均指數反算（當年 ÷ 前一年 − 1），與主計總處公布年增率逐一比對，如 2022 年 +2.95%、2025 年 +1.66%</td></tr>
+<tr><td>年度 CPI 指數長條圖</td><td>2016–2025 年平均指數，換基後 2016 年平均＝100，實際資料</td><td>以原始表逐年套公式驗算（例：109.60 ÷ 95.86 × 100 ＝ 114.33），並確認 2016 年恰為 100.00</td></tr>
+<tr><td>KPI 卡片與單一年度分析</td><td>同上 10 年年增率與指數的彙總統計（平均、中位數、Z 分數等），實際資料</td><td>以 10 個年增率重算平均 1.50%、中位數 1.53%、最高 2022 年 2.95%，與卡片顯示值核對</td></tr>
+<tr><td>原始 CPI 表與換基例子</td><td>官方原始指數（2021＝100）與換基後指數（2016＝100）並列，實際資料</td><td>抽查 2016、2021、2025 年及 2016/01、2025/12 逐筆手算，並驗算換基前後年增率同為 1.66%</td></tr>
+<tr><td>每月 CPI 折線圖與年×月表</td><td>2016/01–2025/12 共 120 個月，總指數、未經季節調整，換基為 2016 年平均＝100，實際資料</td><td>清點筆數 10 年 × 12 月 ＝ 120 筆無缺漏；逐年把 12 個月平均後與官方年平均指數比對，誤差僅四捨五入尾差；2016 年 12 個月換基平均為 100.00</td></tr>
+<tr><td>七大類 CPI 比較與權重表</td><td>2025 年全年平均與 2025 年 12 月的分類年增率（%），權重為 2016–2025 逐年權數，實際資料</td><td>分類年增率與主計總處「114 年 12 月物價變動概況」逐類比對（總指數 +1.66%／+1.31%）；逐年權重加總均為 100%（尾差 0.01% 以內），並註明 2018、2023 年基期改編造成的權重斷點；貢獻度以權重 × 年增率近似並註明尾差</td></tr>
+<tr><td>生活費試算</td><td>實際 CPI 指數比 × 使用者輸入的假設金額，屬情境試算</td><td>驗算指數比來源與年度圖相同；金額為輸入值而非統計資料，頁面已標示為情境試算</td></tr>
+<tr><td>統計實驗室：盒鬚圖、直方圖、經驗機率</td><td>10 個年度年增率的描述統計，實際資料</td><td>五數摘要（−0.23／0.62／1.53／2.18／2.95）與原始年增率排序結果比對</td></tr>
+<tr><td>統計實驗室：貝氏更新、常態分佈</td><td>參數（先驗機率、μ、σ、門檻）為教學假設，屬模擬示範，非官方預測</td><td>確認頁面標籤標示為模擬示範，且預設值與實際年增率的平均、標準差對照說明清楚</td></tr>
+</tbody></table></div>
+<p class="hint">共同查核步驟：①資料筆數與期間完整性清點；②抽樣逐筆手算與公式反算；③子期間加總／平均與公布總數勾稽；④上線後在瀏覽器逐段捲動確認圖表、表格與 KPI 實際渲染，非僅檢查頁面開啟。主計總處說明最近 3 個月資料可能因受查者延誤或更正報價而修正，引用時應註明資料時間。</p>
+</section>
+
+<section class="panel">
+<h2>資料來源與統計說明 <span class="badge b-note">方法與出處</span></h2>
+<ul>
+<li>原始資料來源：行政院主計總處「消費者物價指數統計資料」（原官方基期為 110 年平均=100，本網站統一等比例換算為 <b>2016 年平均 = 100.00</b> 以利近十年比較）。</li>
+<li>統計學參考教材：《統計一.pdf》（Berenson et al., <em>Basic Business Statistics</em> 14e, Ch.1–Ch.6 及黃曜輝老師上課板書）。</li>
+<li>官方統計資料庫：<a href="https://astatdb.dgbas.gov.tw/dgbasall/webMain.aspx?dir=e1110mnew&k=qrysingle" target="_blank" rel="noopener">消費者物價基本分類暨項目群指數</a>。</li>
+<li>官方統計表：<a href="https://www.stat.gov.tw/cp.aspx?n=2665&s=2333" target="_blank" rel="noopener">中華民國統計資訊網－物價統計表</a>。</li>
+<li>月資料與分類資料：2016–2025 每月 CPI 總指數取自主計總處《物價統計月報》表 1-8 銜接表（未經季節調整，2021＝100），逐月除以 2016 年平均原始指數 95.86 再乘以 100，換基為 2016 年平均＝100；七大類年增率依主計總處「114 年 12 月物價變動概況」整理，屬實際公布資料；最近 3 個月資料可能修正。</li>
+<li>模擬示範範圍：貝氏更新的先驗／條件機率、常態分佈的 μ／σ／門檻為教學假設參數；生活費試算的金額為使用者輸入情境。其餘 KPI、圖表、年度／月／分類表格與經驗機率均以實際 CPI 資料計算。</li>
+<li>年度資料參考：<a href="https://ws.dgbas.gov.tw/001/Upload/463/relfile/10980/235723/news11412.pdf" target="_blank" rel="noopener">114年12月物價變動新聞稿及附表</a>。</li>
+</ul>
+</section>
+</main>
+<footer>台灣物價與通膨分析網站｜統計學專題互動版｜資料來源：行政院主計總處（換算基期：2016年=100）＆《統計一》Ch.1–Ch.6</footer>
+
+<script>
+(function(){
+var RAW = [
+ {year:2016,roc:105,orig:95.86,rate:1.40,note:"受天候颱風推升蔬果價格影響，全年 CPI 年增率為 1.40%，整體物價呈溫和上揚，本年度設定為基準指數 100.00。"},
+ {year:2017,roc:106,orig:96.45,rate:0.62,note:"前一年蔬果基期較高，加上國際原物料價格平穩，全年 CPI 年增率降至 0.62%，指數微升至 100.62，屬於低通膨平穩年度。"},
+ {year:2018,roc:107,orig:97.76,rate:1.36,note:"國際油價回升帶動油料費與燃氣價格上漲，推升全年 CPI 年增率至 1.36%，指數來到 101.98（較 2016 年累計上漲 1.98%）。"},
+ {year:2019,roc:108,orig:98.30,rate:0.55,note:"通訊費率調降及油料價格回跌抵銷部分外食與房租漲幅，全年 CPI 年增率僅 0.55%，指數為 102.55，物價相當穩定。"},
+ {year:2020,roc:109,orig:98.07,rate:-0.23,note:"受 COVID-19 疫情衝擊全球能源與觀光需求，油料及旅宿價格大幅下滑，全年 CPI 年增率 -0.23%，指數微降至 102.31，為近十年唯一負成長年度。"},
+ {year:2021,roc:110,orig:100.00,rate:1.97,note:"全球經濟重啟與海運供應鏈瓶頸推升原物料成本，全年 CPI 年增率急升至 1.97%，指數躍升至 104.32，逼近 2% 通膨警戒線。"},
+ {year:2022,roc:111,orig:102.95,rate:2.95,note:"俄烏衝突引發全球能源與糧食價格飆漲，輸入性通膨傳導至外食與房租，全年 CPI 年增率達 2.95%，創近十年最高紀錄，指數升至 107.40。"},
+ {year:2023,roc:112,orig:105.51,rate:2.49,note:"雖然國際商品漲勢趨緩，但外食費、房租及娛樂服務價格具僵固性，全年 CPI 年增率仍達 2.49%，連續第二年突破 2%，指數突破 110 大關至 110.07。"},
+ {year:2024,roc:113,orig:107.81,rate:2.18,note:"受多次颱風豪雨推升蔬果價格，以及電價調整與房租續漲影響，全年 CPI 年增率為 2.18%，連續第三年高於 2% 警戒線，指數達 112.47。"},
+ {year:2025,roc:114,orig:109.60,rate:1.66,note:"全年 CPI 年增率回落至 1.66%，結束連續三年高於 2% 的高通膨區間，顯示整體物價漲勢明顯趨緩；但 CPI 指數續升至 114.33，消費成本仍處高檔。"}
+];
+
+var BASE_2016 = RAW[0].orig;
+var DATA = RAW.map(function(r){
+ return {
+  year: r.year,
+  roc: r.roc,
+  index: Number((r.orig / BASE_2016 * 100).toFixed(2)),
+  exactIndex: r.orig / BASE_2016 * 100,
+  rate: r.rate,
+  orig: r.orig,
+  note: r.note
+ };
+});
+
+
+var MONTHLY_RAW = {"2016": [94.05, 95.88, 95.29, 95.6, 95.23, 95.57, 95.79, 95.75, 96.19, 97.58, 97.17, 96.18], "2017": [96.16, 95.82, 95.46, 95.69, 95.8, 96.53, 96.53, 96.67, 96.66, 97.26, 97.5, 97.35], "2018": [97.02, 97.93, 96.98, 97.61, 97.48, 97.88, 98.22, 98.16, 98.32, 98.39, 97.78, 97.29], "2019": [97.19, 98.14, 97.52, 98.25, 98.39, 98.71, 98.6, 98.58, 98.73, 98.75, 98.35, 98.41], "2020": [99.0, 97.94, 97.5, 97.3, 97.2, 97.98, 98.1, 98.25, 98.16, 98.49, 98.44, 98.45], "2021": [98.81, 99.29, 98.69, 99.35, 99.58, 99.77, 99.97, 100.55, 100.71, 101.0, 101.24, 101.04], "2022": [101.61, 101.6, 101.92, 102.7, 102.96, 103.35, 103.32, 103.24, 103.49, 103.77, 103.62, 103.78], "2023": [104.71, 104.06, 104.32, 105.11, 105.04, 105.16, 105.26, 105.85, 106.52, 106.92, 106.62, 106.58], "2024": [106.59, 107.26, 106.56, 107.15, 107.38, 107.71, 107.92, 108.34, 108.46, 108.73, 108.84, 108.82], "2025": [109.44, 109.0, 109.05, 109.33, 109.03, 109.17, 109.57, 110.07, 109.82, 110.33, 110.16, 110.24]};
+var monthlyMode = 'rebased';
+window.appMonthlyMode = function(mode){
+ monthlyMode = mode;
+ $('monthlyRebasedBtn').classList.toggle('active', mode === 'rebased');
+ $('monthlyRawBtn').classList.toggle('active', mode === 'raw');
+ $('monthlyModeHint').textContent = mode === 'rebased'
+  ? '目前顯示換基後指數（2016 年平均＝100）；手機上表格可左右滑動查看 1–12 月。CSV 含年月、原始指數、換基指數與年增率。'
+  : '目前顯示官方原始指數（2021＝100）；手機上表格可左右滑動查看 1–12 月。CSV 含年月、原始指數、換基指數與年增率。';
+ var tbody = document.querySelector('#monthlyTable tbody');
+ var html = '';
+ for(var y = 2016; y <= 2025; y++){
+  var vals = MONTHLY_RAW[String(y)];
+  var shown = vals.map(function(v){ return monthlyMode === 'rebased' ? v / BASE_2016 * 100 : v; });
+  var avg = shown.reduce(function(a,b){return a+b;},0) / 12;
+  html += '<tr><td>' + y + '</td>' + shown.map(function(v){return '<td>' + v.toFixed(2) + '</td>';}).join('') + '<td><b>' + avg.toFixed(2) + '</b></td></tr>';
+ }
+ tbody.innerHTML = html;
+};
+window.appExportMonthly = function(){
+ var lines = ['年月,原始CPI指數(2021年=100),換基CPI指數(2016年平均=100),年增率(%)'];
+ var prevYear = null;
+ for(var y = 2016; y <= 2025; y++){
+  var vals = MONTHLY_RAW[String(y)];
+  for(var m = 0; m < 12; m++){
+   var yoy = prevYear ? ((vals[m] / prevYear[m] - 1) * 100).toFixed(2) : '';
+   lines.push(y + '-' + String(m+1).padStart(2,'0') + ',' + vals[m].toFixed(2) + ',' + (vals[m] / BASE_2016 * 100).toFixed(2) + ',' + yoy);
+  }
+  prevYear = vals;
+ }
+ var blob = new Blob(['\ufeff' + lines.join('\n')], {type:'text/csv;charset=utf-8;'});
+ var url = URL.createObjectURL(blob);
+ var a = document.createElement('a');
+ a.href = url;
+ a.download = 'taiwan_cpi_monthly_2016-2025_2016base.csv';
+ document.body.appendChild(a);
+ a.click();
+ document.body.removeChild(a);
+ URL.revokeObjectURL(url);
+};
+
+var sortKey = 'year';
+var sortDir = 1;
+var selectedYear = 2025;
+var activeLab = 'ch3';
+var simMean = 1.50;
+var simSd = 0.95;
+var simThresh = 2.00;
+var priorHigh = 0.30;
+var condSignalHigh = 0.75;
+var condSignalLow = 0.15;
+
+function $(id){ return document.getElementById(id); }
+function fmt(v, d){
+ d = (d === undefined) ? 2 : d;
+ return Number(v).toLocaleString('zh-TW', {minimumFractionDigits:d, maximumFractionDigits:d});
+}
+function esc(s){
+ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function getFiltered(){
+ var a = parseInt($('start').value, 10);
+ var b = parseInt($('end').value, 10);
+ if(a > b){ var t = a; a = b; b = t; }
+ return DATA.filter(function(x){ return x.year >= a && x.year <= b; });
+}
+
+function enrich(rows){
+ var baseIdx = rows[0] ? rows[0].exactIndex : 100;
+ return rows.map(function(r){
+  return {
+   year: r.year,
+   roc: r.roc,
+   index: r.index,
+   exactIndex: r.exactIndex,
+   rate: r.rate,
+   note: r.note,
+   cum: ((r.exactIndex / baseIdx) - 1) * 100
+  };
+ });
+}
+
+function quantileByPos(sortedArr, pos){
+ if(!sortedArr.length) return 0;
+ if(sortedArr.length === 1) return sortedArr[0];
+ var idx0 = Math.max(0, Math.min(sortedArr.length - 1, Math.floor(pos) - 1));
+ var idx1 = Math.max(0, Math.min(sortedArr.length - 1, Math.ceil(pos) - 1));
+ var frac = pos - Math.floor(pos);
+ if(Math.abs(frac) < 1e-9 || Math.abs(frac - 1) < 1e-9){
+  return sortedArr[Math.round(pos) - 1] !== undefined ? sortedArr[Math.round(pos) - 1] : sortedArr[idx0];
+ }
+ if(Math.abs(frac - 0.5) < 1e-9){
+  return (sortedArr[idx0] + sortedArr[idx1]) / 2;
+ }
+ var nearest = Math.round(pos) - 1;
+ return sortedArr[Math.max(0, Math.min(sortedArr.length - 1, nearest))];
+}
+
+function computeStats(rows){
+ var rates = rows.map(function(r){ return r.rate; });
+ var idxs = rows.map(function(r){ return r.index; });
+ var n = rates.length;
+ var sorted = rates.slice().sort(function(a, b){ return a - b; });
+ var sum = 0;
+ for(var i=0; i<n; i++) sum += rates[i];
+ var mean = n ? sum / n : 0;
+
+ var ss = 0;
+ for(var j=0; j<n; j++) ss += Math.pow(rates[j] - mean, 2);
+ var variance = n > 1 ? ss / (n - 1) : 0;
+ var sd = Math.sqrt(variance);
+
+ var median = n % 2 === 1 ? sorted[(n - 1) / 2] : (sorted[n/2 - 1] + sorted[n/2]) / 2;
+ var q1 = quantileByPos(sorted, (n + 1) / 4);
+ var q3 = quantileByPos(sorted, 3 * (n + 1) / 4);
+ var iqr = q3 - q1;
+ var minV = sorted[0];
+ var maxV = sorted[sorted.length - 1];
+ var rangeV = maxV - minV;
+
+ var prod = 1;
+ for(var k=0; k<n; k++) prod *= (1 + rates[k] / 100);
+ var geomRate = n > 0 ? (Math.pow(prod, 1 / n) - 1) * 100 : 0;
+
+ var idxSum = 0;
+ for(var m=0; m<n; m++) idxSum += idxs[m];
+ var idxMean = n ? idxSum / n : 0;
+ var idxSs = 0;
+ for(var p=0; p<n; p++) idxSs += Math.pow(idxs[p] - idxMean, 2);
+ var idxSd = n > 1 ? Math.sqrt(idxSs / (n - 1)) : 0;
+
+ var cvRate = Math.abs(mean) > 1e-9 ? (sd / Math.abs(mean)) * 100 : 0;
+ var cvIndex = Math.abs(idxMean) > 1e-9 ? (idxSd / idxMean) * 100 : 0;
+
+ var skew = 0, kurt = 0;
+ if(n > 2 && sd > 1e-9){
+  var s3 = 0, s4 = 0;
+  for(var q=0; q<n; q++){
+   var zq = (rates[q] - mean) / sd;
+   s3 += Math.pow(zq, 3);
+   s4 += Math.pow(zq, 4);
+  }
+  skew = (n / ((n - 1) * (n - 2))) * s3;
+  if(n > 3){
+   kurt = ((n * (n + 1)) / ((n - 1) * (n - 2) * (n - 3))) * s4 - (3 * Math.pow(n - 1, 2)) / ((n - 2) * (n - 3));
+  }
+ }
+
+ return {
+  n:n, rates:rates, sorted:sorted, mean:mean, median:median,
+  variance:variance, sd:sd, q1:q1, q3:q3, iqr:iqr,
+  min:minV, max:maxV, range:rangeV, geomRate:geomRate,
+  idxMean:idxMean, idxSd:idxSd, cvRate:cvRate, cvIndex:cvIndex,
+  skew:skew, kurt:kurt
+ };
+}
+
+function normalCdf(z){
+ var sign = z < 0 ? -1 : 1;
+ var x = Math.abs(z) / Math.SQRT2;
+ var t = 1 / (1 + 0.3275911 * x);
+ var a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429;
+ var erf = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+ return 0.5 * (1 + sign * erf);
+}
+
+function buildLineSVG(rows, key){
+ var W=540, H=280, L=52, R=22, T=26, B=38, pw=W-L-R, ph=H-T-B;
+ var vals = rows.map(function(r){ return r[key]; });
+ var min = key==='rate' ? Math.min(0, Math.min.apply(null, vals)) - 0.5 : Math.min.apply(null, vals) - 1.5;
+ var max = key==='rate' ? Math.max(2.5, Math.max.apply(null, vals)) + 0.5 : Math.max.apply(null, vals) + 1.5;
+ function xx(i){ return L + (rows.length===1 ? pw/2 : i*pw/(rows.length-1)); }
+ function yy(v){ return T + ph - (v-min)/(max-min)*ph; }
+
+ var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="CPI 趨勢圖">';
+ for(var i=0; i<=5; i++){
+  var v = min + (max-min)*i/5;
+  var y = yy(v).toFixed(1);
+  out += '<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="#e7ebf2"/>';
+  out += '<text x="'+(L-8)+'" y="'+(+y+4).toFixed(1)+'" text-anchor="end" font-size="11" fill="#667085">'+v.toFixed(key==='rate'?1:0)+'</text>';
+ }
+ if(key==='rate' && min<2 && max>2){
+  var y2 = yy(2).toFixed(1);
+  out += '<line x1="'+L+'" y1="'+y2+'" x2="'+(W-R)+'" y2="'+y2+'" stroke="#e78a35" stroke-width="1.8" stroke-dasharray="5 4"/>';
+ }
+ if(key==='index' && min<100 && max>100){
+  var y100 = yy(100).toFixed(1);
+  out += '<line x1="'+L+'" y1="'+y100+'" x2="'+(W-R)+'" y2="'+y100+'" stroke="#0f9b8e" stroke-width="1.8" stroke-dasharray="5 4"/>';
+ }
+ if(rows.length > 1){
+  var pts = vals.map(function(v, idx){ return xx(idx).toFixed(1)+','+yy(v).toFixed(1); }).join(' ');
+  out += '<polyline fill="none" stroke="#3157d5" stroke-width="3" points="'+pts+'"/>';
+ }
+ vals.forEach(function(v, idx){
+  var cx = xx(idx).toFixed(1);
+  var cy = yy(v).toFixed(1);
+  var isSel = rows[idx].year === selectedYear;
+  var fill = isSel ? '#d9534f' : '#3157d5';
+  var rad = isSel ? '6.5' : '5';
+  out += '<circle class="chart-click" onclick="window.appYear('+rows[idx].year+')" cx="'+cx+'" cy="'+cy+'" r="'+rad+'" fill="'+fill+'"><title>'+rows[idx].year+'年：'+v.toFixed(2)+(key==='rate'?'%':'')+'（點選檢視）</title></circle>';
+  var anchor = idx===0 ? 'start' : (idx===vals.length-1 ? 'end' : 'middle');
+  out += '<text x="'+cx+'" y="'+(+cy-10).toFixed(1)+'" text-anchor="'+anchor+'" font-size="10.5" fill="#182230">'+v.toFixed(2)+'</text>';
+  out += '<text x="'+cx+'" y="'+(H-14)+'" text-anchor="'+anchor+'" font-size="11" fill="#667085">'+rows[idx].year+'</text>';
+ });
+ out += '</svg>';
+ return out;
+}
+
+function buildBarSVG(rows){
+ var W=540, H=280, L=52, R=16, T=26, B=38, pw=W-L-R, ph=H-T-B;
+ var vals = rows.map(function(r){ return r.index; });
+ var min = Math.floor((Math.min.apply(null, vals) - 2)/5)*5;
+ var max = Math.ceil((Math.max.apply(null, vals) + 2)/5)*5;
+ function yy(v){ return T + ph - (v-min)/(max-min)*ph; }
+
+ var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="年度 CPI 指數長條圖">';
+ for(var i=0; i<=4; i++){
+  var v = min + (max-min)*i/4;
+  var y = yy(v).toFixed(1);
+  out += '<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="#e7ebf2"/>';
+  out += '<text x="'+(L-8)+'" y="'+(+y+4).toFixed(1)+'" text-anchor="end" font-size="11" fill="#667085">'+v.toFixed(0)+'</text>';
+ }
+ var slot = pw / rows.length;
+ var bw = Math.min(44, slot * 0.56);
+ rows.forEach(function(r, idx){
+  var x = (L + slot*idx + (slot-bw)/2).toFixed(1);
+  var y = yy(r.index).toFixed(1);
+  var h = Math.max(2, T + ph - yy(r.index)).toFixed(1);
+  var cx = (+x + bw/2).toFixed(1);
+  var fill = (r.year === selectedYear) ? '#3157d5' : '#0f9b8e';
+  out += '<rect class="chart-click" onclick="window.appYear('+r.year+')" x="'+x+'" y="'+y+'" width="'+bw.toFixed(1)+'" height="'+h+'" rx="3" fill="'+fill+'"><title>'+r.year+'年 CPI 指數：'+r.index.toFixed(2)+'（點選檢視）</title></rect>';
+  out += '<text x="'+cx+'" y="'+(+y-6).toFixed(1)+'" text-anchor="middle" font-size="10" fill="#182230">'+r.index.toFixed(1)+'</text>';
+  out += '<text x="'+cx+'" y="'+(H-14)+'" text-anchor="middle" font-size="11" fill="#667085">'+r.year+'</text>';
+ });
+ out += '</svg>';
+ return out;
+}
+
+function buildBoxplotSVG(st){
+ var W=540, H=130, L=52, R=28, pw=W-L-R;
+ var pad = Math.max(0.35, st.range * 0.15);
+ var lo = st.min - pad;
+ var hi = st.max + pad;
+ function xx(v){ return L + ((v - lo) / (hi - lo)) * pw; }
+ var yMid = 56;
+ var xMin = xx(st.min), xQ1 = xx(st.q1), xMed = xx(st.median), xQ3 = xx(st.q3), xMax = xx(st.max), xMean = xx(st.mean);
+
+ var svg = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="CPI 年增率盒鬚圖">';
+ svg += '<line x1="'+L+'" y1="92" x2="'+(W-R)+'" y2="92" stroke="#cbd5e1" stroke-width="1.5"/>';
+ for(var t=0; t<=4; t++){
+  var tv = lo + (hi - lo) * t / 4;
+  var tx = xx(tv);
+  svg += '<line x1="'+tx.toFixed(1)+'" y1="88" x2="'+tx.toFixed(1)+'" y2="96" stroke="#94a3b8"/>';
+  svg += '<text x="'+tx.toFixed(1)+'" y="112" text-anchor="middle" font-size="10.5" fill="#667085">'+tv.toFixed(2)+'%</text>';
+ }
+ svg += '<line x1="'+xMin.toFixed(1)+'" y1="'+yMid+'" x2="'+xQ1.toFixed(1)+'" y2="'+yMid+'" stroke="#3157d5" stroke-width="2.2"/>';
+ svg += '<line x1="'+xQ3.toFixed(1)+'" y1="'+yMid+'" x2="'+xMax.toFixed(1)+'" y2="'+yMid+'" stroke="#3157d5" stroke-width="2.2"/>';
+ svg += '<line x1="'+xMin.toFixed(1)+'" y1="'+(yMid-12)+'" x2="'+xMin.toFixed(1)+'" y2="'+(yMid+12)+'" stroke="#3157d5" stroke-width="2.2"/>';
+ svg += '<line x1="'+xMax.toFixed(1)+'" y1="'+(yMid-12)+'" x2="'+xMax.toFixed(1)+'" y2="'+(yMid+12)+'" stroke="#3157d5" stroke-width="2.2"/>';
+ var bw = Math.max(8, xQ3 - xQ1);
+ svg += '<rect x="'+xQ1.toFixed(1)+'" y="'+(yMid-20)+'" width="'+bw.toFixed(1)+'" height="40" rx="5" fill="#eef4ff" stroke="#3157d5" stroke-width="2.2"/>';
+ svg += '<line x1="'+xMed.toFixed(1)+'" y1="'+(yMid-20)+'" x2="'+xMed.toFixed(1)+'" y2="'+(yMid+20)+'" stroke="#d9534f" stroke-width="2.8"/>';
+ svg += '<polygon points="'+xMean.toFixed(1)+','+(yMid-7)+' '+(xMean+5).toFixed(1)+','+yMid+' '+xMean.toFixed(1)+','+(yMid+7)+' '+(xMean-5).toFixed(1)+','+yMid+'" fill="#0f9b8e"/>';
+ svg += '<text x="'+xMin.toFixed(1)+'" y="26" text-anchor="middle" font-size="10" fill="#475467">Min '+fmt(st.min)+'%</text>';
+ svg += '<text x="'+xMed.toFixed(1)+'" y="14" text-anchor="middle" font-size="10" fill="#b91c1c">Q2 '+fmt(st.median)+'%</text>';
+ svg += '<text x="'+xMax.toFixed(1)+'" y="26" text-anchor="middle" font-size="10" fill="#475467">Max '+fmt(st.max)+'%</text>';
+ svg += '</svg>';
+ return svg;
+}
+
+function buildHistogramSVG(bins){
+ var W=540, H=200, L=50, R=20, T=24, B=38, pw=W-L-R, ph=H-T-B;
+ var maxC = Math.max(1, Math.max.apply(null, bins.map(function(b){ return b.count; })));
+ function yy(c){ return T + ph - (c / maxC) * ph; }
+ var svg = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="CPI 年增率直方圖">';
+ for(var g=0; g<=maxC; g++){
+  var gy = yy(g);
+  svg += '<line x1="'+L+'" y1="'+gy.toFixed(1)+'" x2="'+(W-R)+'" y2="'+gy.toFixed(1)+'" stroke="#e7ebf2"/>';
+  svg += '<text x="'+(L-8)+'" y="'+(gy+4).toFixed(1)+'" text-anchor="end" font-size="10.5" fill="#667085">'+g+'</text>';
+ }
+ var bw = pw / bins.length;
+ bins.forEach(function(b, idx){
+  var x = L + idx * bw;
+  var h = (b.count / maxC) * ph;
+  var y = T + ph - h;
+  svg += '<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="#3157d5" fill-opacity="0.82" stroke="#ffffff" stroke-width="1.5"/>';
+  svg += '<text x="'+(x + bw/2).toFixed(1)+'" y="'+(y - 5).toFixed(1)+'" text-anchor="middle" font-size="10.5" font-weight="700" fill="#182230">'+b.count+'</text>';
+  svg += '<text x="'+(x + bw/2).toFixed(1)+'" y="'+(H - 12)+'" text-anchor="middle" font-size="10" fill="#667085">'+b.label+'</text>';
+ });
+ svg += '</svg>';
+ return svg;
+}
+
+function renderTable(rows){
+ var sorted = rows.slice().sort(function(a, b){
+  return (a[sortKey] - b[sortKey]) * sortDir;
+ });
+ var html = sorted.map(function(r){
+  var cls = 'data-row' + (r.year === selectedYear ? ' active-row' : '');
+  return '<tr class="'+cls+'" onclick="window.appYear('+r.year+')">' +
+   '<td>'+r.year+'</td>' +
+   '<td>'+r.roc+'</td>' +
+   '<td>'+fmt(r.index)+'</td>' +
+   '<td>'+(r.rate>0?'+':'')+fmt(r.rate)+'%</td>' +
+   '<td>'+(r.cum>0?'+':'')+fmt(r.cum)+'%</td>' +
+   '</tr>';
+ }).join('');
+ $('dataTable').querySelector('tbody').innerHTML = html;
+ if($('csvPreview').style.display === 'block'){
+  $('csvPreview').textContent = buildCsvText();
+ }
+}
+
+function buildCsvText(){
+ var rows = enrich(getFiltered());
+ var header = ['西元年','民國年','原始CPI指數(2021年=100)','換基CPI指數(2016年=100)','年增率(%)','區間累計漲幅(%)'];
+ return [header.join(',')].concat(rows.map(function(r){
+  return [r.year, r.roc, r.orig.toFixed(2), r.index.toFixed(2), r.rate.toFixed(2), r.cum.toFixed(2)].join(',');
+ })).join('\n');
+}
+
+window.appLab = function(tabName){
+ if(tabName) activeLab = tabName;
+ var tabs = document.querySelectorAll('#labTabs .ltab');
+ for(var i=0; i<tabs.length; i++){
+  if(tabs[i].getAttribute('data-lab') === activeLab) tabs[i].classList.add('active');
+  else tabs[i].classList.remove('active');
+ }
+ var rows = getFiltered();
+ var st = computeStats(rows);
+ var first = rows[0], last = rows[rows.length - 1];
+ var box = $('labContent');
+
+ if(activeLab === 'ch3'){
+  var zSel = st.sd > 1e-9 ? ((DATA.find(function(x){return x.year===selectedYear;}) || last).rate - st.mean) / st.sd : 0;
+  var curObj = DATA.find(function(x){return x.year===selectedYear;}) || last;
+  box.innerHTML =
+   '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">' +
+    '<h3 style="margin:0">Ch.3 集中趨勢、離散程度、盒鬚圖與變異係數（'+first.year+'–'+last.year+'，n='+st.n+'）</h3>' +
+    '<span class="badge b-actual">實際資料分析</span> <span class="badge b-stat">算術平均・中位數・幾何平均・IQR・CV・Z-Score</span>' +
+   '</div>' +
+   '<div class="stat-metrics">' +
+    '<div class="smetric"><div class="k">算術平均數 <span class="formula">X̄</span></div><div class="v">'+fmt(st.mean)+'%</div></div>' +
+    '<div class="smetric"><div class="k">中位數 <span class="formula">Q2</span></div><div class="v">'+fmt(st.median)+'%</div></div>' +
+    '<div class="smetric"><div class="k">幾何平均年增率 <span class="formula">R̄_G</span></div><div class="v">'+fmt(st.geomRate)+'%</div></div>' +
+    '<div class="smetric"><div class="k">樣本標準差 <span class="formula">s</span></div><div class="v">'+fmt(st.sd)+' pp</div></div>' +
+   '</div>' +
+   '<div class="stat-metrics">' +
+    '<div class="smetric"><div class="k">五數摘要（Min / Q1 / Q2 / Q3 / Max）</div><div class="v" style="font-size:.98rem">'+fmt(st.min)+' / '+fmt(st.q1)+' / '+fmt(st.median)+' / '+fmt(st.q3)+' / '+fmt(st.max)+'</div></div>' +
+    '<div class="smetric"><div class="k">四分位距 <span class="formula">IQR = Q3 − Q1</span></div><div class="v">'+fmt(st.iqr)+' pp</div></div>' +
+    '<div class="smetric"><div class="k">變異係數 CV（年增率 vs 指數）</div><div class="v" style="font-size:1.05rem">'+fmt(st.cvRate,1)+'% vs '+fmt(st.cvIndex,1)+'%</div></div>' +
+    '<div class="smetric"><div class="k">'+curObj.year+' 年 Z 分數 <span class="formula">(X−X̄)/s</span></div><div class="v">'+(zSel>=0?'+':'')+fmt(zSel)+'</div></div>' +
+   '</div>' +
+   '<div class="chart" style="min-height:130px">'+buildBoxplotSVG(st)+'</div>' +
+   '<div class="legend"><span><i class="dot" style="background:#3157d5"></i>箱體為 Q1–Q3（中間 50% 抗極端值 IQR）</span><span><i class="dot" style="background:#d9534f"></i>紅線為中位數 Q2</span><span><i class="dot" style="background:#0f9b8e"></i>菱形為算術平均數 X̄</span></div>' +
+   '<p class="hint" style="margin-top:10px"><b>課本重點連結：</b>年增率含負值（-0.23%）與正值，因此衡量不同單位或尺度的相對波動時，應使用<b>變異係數（CV）</b>；觀察跨期複合成長率時，幾何平均 <span class="formula">[(1+R₁)…(1+Rₙ)]^(1/n)−1</span> 比單純算術平均更能反映累積路徑。偏度（Skewness）約為 '+fmt(st.skew)+'，峰度（Kurtosis）約為 '+fmt(st.kurt)+'。</p>';
+ } else if(activeLab === 'ch2'){
+  var binsDef = [
+   {label:'< 0%', min:-999, max:0},
+   {label:'0–1%', min:0, max:1},
+   {label:'1–2%', min:1, max:2},
+   {label:'2–2.5%', min:2, max:2.5},
+   {label:'≥ 2.5%', min:2.5, max:999}
+  ];
+  var cumFreq = 0;
+  var histBins = binsDef.map(function(b){
+   var cnt = rows.filter(function(r){ return r.rate >= b.min && r.rate < b.max; }).length;
+   cumFreq += cnt;
+   return {
+    label: b.label,
+    count: cnt,
+    rel: st.n ? cnt / st.n : 0,
+    pct: st.n ? (cnt / st.n) * 100 : 0,
+    cumPct: st.n ? (cumFreq / st.n) * 100 : 0
+   };
+  });
+  var tblRows = histBins.map(function(hb){
+   return '<tr><td style="text-align:center">'+hb.label+'</td><td>'+hb.count+'</td><td>'+fmt(hb.rel,2)+'</td><td>'+fmt(hb.pct,1)+'%</td><td>'+fmt(hb.cumPct,1)+'%</td></tr>';
+  }).join('');
+  box.innerHTML =
+   '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">' +
+    '<h3 style="margin:0">Ch.2 數值次數分配、直方圖與視覺化規範（'+first.year+'–'+last.year+'）</h3>' +
+    '<span class="badge b-actual">實際資料分析</span> <span class="badge b-stat">相鄰無縫直方圖・累積百分比・防誤導原則</span>' +
+   '</div>' +
+   '<div class="grid2" style="align-items:center;margin-top:10px">' +
+    '<div>'+buildHistogramSVG(histBins)+'<p class="hint">直方圖相鄰長條間無空隙，呈現目前區間年增率落在各級距的集中程度。</p></div>' +
+    '<div class="tablewrap" style="max-height:220px"><table><thead><tr><th>年增率分組</th><th>次數</th><th>相對次數</th><th>百分比</th><th>累積百分比</th></tr></thead><tbody>'+tblRows+'</tbody></table></div>' +
+   '</div>' +
+   '<div class="callout amber" style="margin-top:12px"><b>Ch.2 避免誤導性圖表提醒：</b>(1) 避免只挑高通膨或低通膨片段做選擇性摘要（Selective Summarization）；(2) 繪製指數或金額時應清楚標示起點與基準（2016=100），避免隨意截斷縱軸或加入無意義裝飾（Chartjunk）。</div>';
+ } else if(activeLab === 'ch4'){
+  var cntHigh = rows.filter(function(r){ return r.rate >= 2.0; }).length;
+  var cntPos = rows.filter(function(r){ return r.rate > 0; }).length;
+  var empHigh = st.n ? cntHigh / st.n : 0;
+  var empPos = st.n ? cntPos / st.n : 0;
+
+  var pHigh = Math.max(0.01, Math.min(0.99, priorHigh));
+  var pLow = 1 - pHigh;
+  var pSigGivenHigh = Math.max(0, Math.min(1, condSignalHigh));
+  var pSigGivenLow = Math.max(0, Math.min(1, condSignalLow));
+  var pSig = pSigGivenHigh * pHigh + pSigGivenLow * pLow;
+  var postHigh = pSig > 1e-9 ? (pSigGivenHigh * pHigh) / pSig : 0;
+
+  box.innerHTML =
+   '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">' +
+    '<h3 style="margin:0">Ch.4 經驗機率與貝氏定理（Bayes’ Theorem）機率更新</h3>' +
+    '<span class="badge b-mixed">實際資料＋模擬示範</span> <span class="badge b-stat">P(Bᵢ|A) = P(A|Bᵢ)P(Bᵢ) / Σ P(A|Bⱼ)P(Bⱼ)</span>' +
+   '</div>' +
+   '<div class="stat-metrics cols3">' +
+    '<div class="smetric"><div class="k">區間「年增率 ≥ 2%」經驗機率</div><div class="v">'+fmt(empHigh*100,1)+'% <span class="muted">('+cntHigh+'/'+st.n+')</span></div></div>' +
+    '<div class="smetric"><div class="k">區間「正通膨（> 0%）」經驗機率</div><div class="v">'+fmt(empPos*100,1)+'% <span class="muted">('+cntPos+'/'+st.n+')</span></div></div>' +
+    '<div class="smetric"><div class="k">貝氏後驗機率 <span class="formula">P(高通膨 | 訊號)</span></div><div class="v" style="color:#6d28d9">'+fmt(postHigh*100,1)+'%</div></div>' +
+   '</div>' +
+   '<div class="controls" style="margin-top:10px">' +
+    '<div class="field"><label for="bayesPrior">先驗機率 P(高通膨)（%）</label><input id="bayesPrior" type="number" min="1" max="99" step="1" value="'+Math.round(pHigh*100)+'" oninput="window.appUpdateBayes()"></div>' +
+    '<div class="field"><label for="bayesCondH">高通膨下出現物價訊號 P(訊號|高)（%）</label><input id="bayesCondH" type="number" min="0" max="100" step="1" value="'+Math.round(pSigGivenHigh*100)+'" oninput="window.appUpdateBayes()"></div>' +
+    '<div class="field"><label for="bayesCondL">非高通膨下出現訊號 P(訊號|非高)（%）</label><input id="bayesCondL" type="number" min="0" max="100" step="1" value="'+Math.round(pSigGivenLow*100)+'" oninput="window.appUpdateBayes()"></div>' +
+   '</div>' +
+   '<div class="callout amber" style="margin-top:12px"><b>資料性質：</b>上方兩個「經驗機率」由所選區間的實際年度資料計算；下方貝氏更新的先驗機率與條件機率是可調整的假設參數，屬於<b>模擬示範</b>，後驗機率不是主計總處或任何機構的官方預測。</div>' +
+   '<p class="hint" style="margin-top:10px"><b>計算過程：</b>全機率 <span class="formula">P(訊號) = '+fmt(pSigGivenHigh,2)+'×'+fmt(pHigh,2)+' + '+fmt(pSigGivenLow,2)+'×'+fmt(pLow,2)+' = '+fmt(pSig,4)+'</span>；收到訊號後，高通膨機率由先驗 '+fmt(pHigh*100,1)+'% 更新為後驗 '+fmt(postHigh*100,1)+'%。</p>';
+ } else if(activeLab === 'ch56'){
+  var mu = simMean;
+  var sd = Math.max(0.05, simSd);
+  var th = simThresh;
+  var z = (th - mu) / sd;
+  var pExceed = 1 - normalCdf(z);
+  var pWithin1 = normalCdf(1) - normalCdf(-1);
+  var pWithin2 = normalCdf(2) - normalCdf(-2);
+
+  var rawB = parseFloat($('budget').value) || 0;
+  var fy = parseInt($('fromYear').value, 10);
+  var ty = parseInt($('toYear').value, 10);
+  var aObj = DATA.find(function(x){return x.year===fy;}) || DATA[0];
+  var bObj = DATA.find(function(x){return x.year===ty;}) || DATA[DATA.length-1];
+  var ratioA = bObj.exactIndex / aObj.exactIndex;
+
+  box.innerHTML =
+   '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">' +
+    '<h3 style="margin:0">Ch.5–Ch.6 隨機變數線性轉換與常態分佈機率估算</h3>' +
+    '<span class="badge b-mixed">實際資料＋模擬示範</span> <span class="badge b-stat">Y = aX + b · Z = (X − μ) / σ</span>' +
+   '</div>' +
+   '<div class="callout teal" style="margin-bottom:12px">' +
+    '<b>生活費線性轉換（連動第 5 節）：</b>若以 '+fmt(rawB,0)+' 元為基準乘上 CPI 比例 <span class="formula">a = '+fmt(ratioA,4)+'</span>（令 <span class="formula">b = 0</span>），則期望值變為 <span class="formula">E(Y) = a·E(X) = $'+Math.round(rawB*ratioA).toLocaleString('zh-TW')+'</span>；若支出有標準差 <span class="formula">σ_X</span>，轉換後標準差為 <span class="formula">|a|·σ_X = '+fmt(Math.abs(ratioA),4)+'·σ_X</span>，變異數為 <span class="formula">a²·σ_X²</span>。' +
+   '</div>' +
+   '<div class="callout amber" style="margin-bottom:12px"><b>資料性質：</b>上方生活費線性轉換使用實際 CPI 指數比例；下方常態分佈的 μ、σ 與門檻是可調整的假設參數，屬於<b>模擬示範</b>。實際 CPI 年增率未必服從常態分佈，計算出的機率不可解讀為官方通膨預測。</div>' +
+   '<div class="controls">' +
+    '<div class="field"><label for="normMu">模擬平均數 μ（%）</label><input id="normMu" type="number" step="0.1" value="'+mu+'" oninput="window.appUpdateNorm()"></div>' +
+    '<div class="field"><label for="normSd">模擬標準差 σ（pp）</label><input id="normSd" type="number" min="0.1" step="0.05" value="'+sd+'" oninput="window.appUpdateNorm()"></div>' +
+    '<div class="field"><label for="normTh">觀察門檻 x（%）</label><input id="normTh" type="number" step="0.1" value="'+th+'" oninput="window.appUpdateNorm()"></div>' +
+   '</div>' +
+   '<div class="stat-metrics cols3" style="margin-top:12px">' +
+    '<div class="smetric"><div class="k">標準化分數 <span class="formula">Z = (x − μ) / σ</span></div><div class="v">'+(z>=0?'+':'')+fmt(z)+'</div></div>' +
+    '<div class="smetric"><div class="k">常態估算 <span class="formula">P(X ≥ '+fmt(th,2)+'%)</span></div><div class="v" style="color:#3157d5">'+fmt(pExceed*100,2)+'%</div></div>' +
+    '<div class="smetric"><div class="k">經驗法則區間（±1σ / ±2σ）</div><div class="v" style="font-size:1rem">'+fmt(pWithin1*100,1)+'% / '+fmt(pWithin2*100,1)+'%</div></div>' +
+   '</div>';
+ } else {
+  box.innerHTML =
+   '<h3 style="margin-top:0">《統計一.pdf》Ch.1–Ch.6 與台灣 CPI 分析對應總覽 <span class="badge b-note">概念對照</span></h3>' +
+   '<div class="tablewrap" style="max-height:320px"><table><thead><tr>' +
+    '<th style="text-align:left">章節</th><th style="text-align:left">核心統計概念</th><th style="text-align:left">結合台灣 CPI 分析的應用</th>' +
+   '</tr></thead><tbody>' +
+    '<tr><td style="text-align:left"><b>Ch.1</b></td><td style="text-align:left">DCOVA、變數類型與尺度、抽樣與誤差</td><td style="text-align:left">區分年增率（等距尺度、可為負）與分級標籤；留意次級資料與問卷抽樣誤差。</td></tr>' +
+    '<tr><td style="text-align:left"><b>Ch.2</b></td><td style="text-align:left">次數分配、直方圖、時間序列圖、防誤導規範</td><td style="text-align:left">以時間序列觀察 2016–2025 走勢，以直方圖看級距集中度，並避免縱軸截斷誤導。</td></tr>' +
+    '<tr><td style="text-align:left"><b>Ch.3</b></td><td style="text-align:left">平均數、中位數、幾何平均、IQR、盒鬚圖、CV、Z 分數</td><td style="text-align:left">同時呈現算術平均與中位數、用幾何平均看複合成長、用 CV 跨尺度比較波動。</td></tr>' +
+    '<tr><td style="text-align:left"><b>Ch.4</b></td><td style="text-align:left">樣本空間、互斥與完備、條件機率、貝氏定理</td><td style="text-align:left">計算歷年超過 2% 警戒線的經驗機率，並在取得新價格訊號時更新高通膨機率。</td></tr>' +
+    '<tr><td style="text-align:left"><b>Ch.5</b></td><td style="text-align:left">隨機變數 R.V.、期望值 E(X)、變異數 Var(X)、線性轉換</td><td style="text-align:left">生活費乘上 CPI 指數比值即為 <span class="formula">Y = aX + b</span>，適用 <span class="formula">E(aX+b)=aE(X)+b</span> 與 <span class="formula">Var(aX)=a²Var(X)</span>。</td></tr>' +
+    '<tr><td style="text-align:left"><b>Ch.6</b></td><td style="text-align:left">CDF 累加函數、PDF 密度函數、常態分佈與標準化 Z</td><td style="text-align:left">將通膨率視為連續變數，以標準常態查表／計算估算落在特定通膨區間的機率。</td></tr>' +
+   '</tbody></table></div>';
+ }
+};
+
+window.appUpdateBayes = function(){
+ priorHigh = (parseFloat($('bayesPrior').value) || 30) / 100;
+ condSignalHigh = (parseFloat($('bayesCondH').value) || 75) / 100;
+ condSignalLow = (parseFloat($('bayesCondL').value) || 15) / 100;
+ window.appLab('ch4');
+};
+
+window.appUpdateNorm = function(){
+ simMean = parseFloat($('normMu').value);
+ if(isNaN(simMean)) simMean = 1.50;
+ simSd = parseFloat($('normSd').value);
+ if(isNaN(simSd) || simSd <= 0.05) simSd = 0.05;
+ simThresh = parseFloat($('normTh').value);
+ if(isNaN(simThresh)) simThresh = 2.00;
+ window.appLab('ch56');
+};
+
+window.appYear = function(y){
+ selectedYear = parseInt(y, 10);
+ $('singleYear').value = String(selectedYear);
+ var tabs = document.querySelectorAll('.ytab');
+ for(var i=0; i<tabs.length; i++){
+  var ty = parseInt(tabs[i].getAttribute('data-y'), 10);
+  if(ty === selectedYear){ tabs[i].classList.add('active'); }
+  else { tabs[i].classList.remove('active'); }
+ }
+
+ var idx = -1;
+ for(var j=0; j<DATA.length; j++){ if(DATA[j].year === selectedYear){ idx = j; break; } }
+ if(idx === -1) return;
+ var d = DATA[idx];
+ var prev = idx > 0 ? DATA[idx-1] : null;
+ var stAll = computeStats(DATA);
+ var zAll = stAll.sd > 1e-9 ? (d.rate - stAll.mean) / stAll.sd : 0;
+ var sortedRates = DATA.slice().sort(function(a, b){ return b.rate - a.rate; });
+ var rank = 1;
+ for(var k=0; k<sortedRates.length; k++){ if(sortedRates[k].year === selectedYear){ rank = k + 1; break; } }
+ var cum2016 = d.index - 100;
+ var idxDiff = prev ? (d.index - prev.index) : 0;
+
+ var badgeClass = 'b-mid', badgeText = '溫和通膨（低於 2% 警戒線）';
+ if(d.rate >= 2){ badgeClass = 'b-high'; badgeText = '高於 2% 通膨警戒門檻'; }
+ else if(d.rate < 0){ badgeClass = 'b-neg'; badgeText = '物價微幅下跌（負成長）'; }
+ else if(d.rate < 1){ badgeClass = 'b-low'; badgeText = '低通膨平穩區間（<1%）'; }
+
+ var diffLabel = prev ? ('較 ' + prev.year + ' 年指數變化') : '基準年設定';
+ var diffVal = prev ? ((idxDiff>=0?'+':'') + fmt(idxDiff) + ' 點') : '2016 = 100.00';
+
+ $('yearDetailCard').innerHTML =
+  '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">' +
+   '<h3 style="margin:0;font-size:1.15rem">' + d.year + ' 年（民國 ' + d.roc + ' 年）物價表現分析</h3>' +
+   '<span class="badge ' + badgeClass + '">' + badgeText + '</span>' +
+  '</div>' +
+  '<div class="year-grid">' +
+   '<div class="ymetric"><div class="k">CPI 指數（2016=100）</div><div class="v">' + fmt(d.index) + '</div></div>' +
+   '<div class="ymetric"><div class="k">年度 CPI 年增率</div><div class="v" style="color:' + (d.rate>=2?'#b91c1c':'#3157d5') + '">' + (d.rate>0?'+':'') + fmt(d.rate) + '%</div></div>' +
+   '<div class="ymetric"><div class="k">近十年排名 / Z 分數</div><div class="v" style="font-size:1.05rem">第 ' + rank + ' 高 / Z=' + (zAll>=0?'+':'') + fmt(zAll) + '</div></div>' +
+   '<div class="ymetric"><div class="k">' + diffLabel + '</div><div class="v">' + diffVal + '</div></div>' +
+  '</div>' +
+  '<p style="margin:8px 0 0"><b>年度解讀：</b>' + esc(d.note) + '（相較 2016 年基準 100.00，累計變動 ' + (cum2016>=0?'+':'') + fmt(cum2016) + '%。）</p>';
+
+ var rows = getFiltered();
+ $('trendBox').innerHTML = buildLineSVG(rows, $('metric').value);
+ $('barBox').innerHTML = buildBarSVG(rows);
+ renderTable(enrich(rows));
+ if(activeLab === 'ch3') window.appLab('ch3');
+};
+
+window.appStepYear = function(step){
+ var next = selectedYear + step;
+ if(next < 2016) next = 2016;
+ if(next > 2025) next = 2025;
+ window.appYear(next);
+};
+
+function syncRangeChips(a, b){
+ var chips = document.querySelectorAll('[data-range]');
+ for(var i=0; i<chips.length; i++){
+  if(chips[i].getAttribute('data-range') === (a + '-' + b)) chips[i].classList.add('active');
+  else chips[i].classList.remove('active');
+ }
+}
+
+window.appRender = function(){
+ var rows = getFiltered();
+ if(!rows.length) return;
+ var enriched = enrich(rows);
+ var st = computeStats(rows);
+ var last = rows[rows.length-1];
+ var first = rows[0];
+ var highest = rows[0];
+ var lowest = rows[0];
+ var above2Count = 0;
+ for(var i=0; i<rows.length; i++){
+  if(rows[i].rate > highest.rate) highest = rows[i];
+  if(rows[i].rate < lowest.rate) lowest = rows[i];
+  if(rows[i].rate >= 2) above2Count++;
+ }
+ var metric = $('metric').value;
+
+ syncRangeChips(first.year, last.year);
+ $('rangeHint').textContent = '目前顯示：' + first.year + ' 至 ' + last.year + ' 年（共 ' + rows.length + ' 個完整年度），全部指數以 2016 年 = 100.00 為基準換算。';
+
+ var kpiList = [
+  ['區間末年 CPI 指數', fmt(last.index), last.year + ' 年（2016年=100）'],
+  ['區間末年通膨率', (last.rate>0?'+':'') + fmt(last.rate) + '%', last.year + ' 年全年平均'],
+  ['區間平均年增率（中位數）', fmt(st.mean) + '%', '中位數 ' + fmt(st.median) + '%｜' + above2Count + '年≥2%'],
+  ['區間最高年增率', fmt(highest.rate) + '%', highest.year + ' 年（s=' + fmt(st.sd) + ' pp）']
+ ];
+ $('kpis').innerHTML = kpiList.map(function(x){
+  return '<div class="kpi"><div class="label">'+x[0]+'</div><div class="value">'+x[1]+'</div><div class="desc">'+x[2]+'</div></div>';
+ }).join('');
+
+ $('trendTitle').innerHTML = (metric==='rate' ? 'CPI 年增率趨勢（%）' : 'CPI 指數趨勢（2016年=100）') + ' <span class="badge b-stat">Ch.2 時間序列圖</span>';
+ $('trendLegend').innerHTML = metric==='rate'
+  ? '<span><i class="dot" style="background:#3157d5"></i>年度年增率（點選圓點可檢視該年）</span><span><i class="dot" style="background:#e78a35"></i>2%參考線（通膨觀察門檻）</span>'
+  : '<span><i class="dot" style="background:#3157d5"></i>年度 CPI 指數（2016年=100）</span><span><i class="dot" style="background:#0f9b8e"></i>基準線 2016 年 = 100.00</span>';
+
+ $('trendBox').innerHTML = buildLineSVG(rows, metric);
+ $('barBox').innerHTML = buildBarSVG(rows);
+ renderTable(enriched);
+
+ var change = (last.exactIndex / first.exactIndex - 1) * 100;
+ var empHighPct = st.n ? (above2Count / st.n * 100) : 0;
+ $('findings').innerHTML = [
+  first.year + ' 至 ' + last.year + ' 年，以 2016 年 = 100.00 為基準換算，CPI 指數由 ' + fmt(first.index) + ' 變為 ' + fmt(last.index) + '，累計變動約 ' + (change>=0?'+':'') + fmt(change) + '%（幾何平均年增率約 ' + fmt(st.geomRate) + '%）。',
+  '所選區間內年增率最高為 ' + highest.year + ' 年的 ' + fmt(highest.rate) + '%；最低為 ' + lowest.year + ' 年的 ' + fmt(lowest.rate) + '%，全距為 ' + fmt(st.range) + ' 個百分點。',
+  '所選 ' + st.n + ' 個年度中，算術平均年增率為 ' + fmt(st.mean) + '%、中位數為 ' + fmt(st.median) + '%、樣本標準差為 ' + fmt(st.sd) + ' pp；共有 ' + above2Count + ' 個年度（經驗機率 ' + fmt(empHighPct,1) + '%）達到或超過 2% 觀察門檻。',
+  '觀察通膨時應同時看「指數水準」與「年增率」：年增率下降通常代表上漲速度放慢，不等於物價回跌；跨尺度比較波動時宜搭配變異係數（CV）。'
+ ].map(function(x){ return '<li>'+x+'</li>'; }).join('');
+
+ window.appLab(activeLab);
+};
+
+window.appFilter = function(){
+ var a = parseInt($('start').value, 10);
+ var b = parseInt($('end').value, 10);
+ if(a > b){
+  $('start').value = String(b);
+  $('end').value = String(a);
+ }
+ $('fromYear').value = $('start').value;
+ $('toYear').value = $('end').value;
+ window.appRender();
+ window.appCalc();
+};
+
+window.appSetRange = function(a, b){
+ $('start').value = String(a);
+ $('end').value = String(b);
+ $('fromYear').value = String(a);
+ $('toYear').value = String(b);
+ window.appRender();
+ window.appCalc();
+ window.appYear(b);
+};
+
+window.appReset = function(){
+ $('start').value = '2016';
+ $('end').value = '2025';
+ $('metric').value = 'rate';
+ $('fromYear').value = '2016';
+ $('toYear').value = '2025';
+ $('budget').value = '25000';
+ sortKey = 'year';
+ sortDir = 1;
+ simMean = 1.50;
+ simSd = 0.95;
+ simThresh = 2.00;
+ priorHigh = 0.30;
+ condSignalHigh = 0.75;
+ condSignalLow = 0.15;
+ var bChips = document.querySelectorAll('#sec5 .chip');
+ for(var i=0; i<bChips.length; i++){
+  if(bChips[i].textContent.trim() === '$25,000') bChips[i].classList.add('active');
+  else bChips[i].classList.remove('active');
+ }
+ window.appRender();
+ window.appCalc();
+ window.appYear(2025);
+};
+
+window.appSort = function(k){
+ sortDir = (sortKey === k) ? -sortDir : 1;
+ sortKey = k;
+ var ths = document.querySelectorAll('#dataTable th');
+ for(var i=0; i<ths.length; i++){
+  var base = ths[i].textContent.replace(/[ ↕↑↓]+$/,'');
+  var tk = ths[i].getAttribute('data-k');
+  ths[i].textContent = base + (tk === sortKey ? (sortDir===1 ? ' ↑' : ' ↓') : ' ↕');
+ }
+ renderTable(enrich(getFiltered()));
+};
+
+window.appCalc = function(){
+ var raw = parseFloat($('budget').value);
+ var budget = isNaN(raw) ? 0 : Math.max(0, raw);
+ var fy = parseInt($('fromYear').value, 10);
+ var ty = parseInt($('toYear').value, 10);
+ var a = null, b = null;
+ for(var i=0; i<DATA.length; i++){
+  if(DATA[i].year === fy) a = DATA[i];
+  if(DATA[i].year === ty) b = DATA[i];
+ }
+ if(!a || !b) return;
+ var ratio = b.exactIndex / a.exactIndex;
+ var v = budget * ratio;
+ var delta = v - budget;
+ var yearlyDelta = delta * 12;
+ var pct = (ratio - 1) * 100;
+ $('calcResult').textContent = '$' + Math.round(v).toLocaleString('zh-TW');
+ $('calcDetail').textContent = '以 ' + a.year + ' 年（指數 ' + fmt(a.index) + '）為基準，至 ' + b.year + ' 年（指數 ' + fmt(b.index) + '）變動約 ' + (pct>=0?'+':'') + fmt(pct) + '%；相當於每月' + (delta>=0?'增加':'減少') + ' $' + Math.abs(Math.round(delta)).toLocaleString('zh-TW') + '（每年' + (delta>=0?'增加':'減少') + ' $' + Math.abs(Math.round(yearlyDelta)).toLocaleString('zh-TW') + '）。';
+ $('linearStatBox').innerHTML =
+  '<b>統計學線性轉換（Ch.5–Ch.6）：</b>令 <span class="formula">Y = aX + b</span>，其中縮放倍率 <span class="formula">a = ' + fmt(ratio, 4) + '</span>、<span class="formula">b = 0</span>。若基準支出 X 為隨機變數，則調整後支出期望值為 <span class="formula">E(Y) = ' + fmt(ratio, 4) + '·E(X)</span>，標準差為 <span class="formula">σ_Y = ' + fmt(Math.abs(ratio), 4) + '·σ_X</span>。';
+ if(activeLab === 'ch56') window.appLab('ch56');
+};
+
+window.appSetBudget = function(val){
+ $('budget').value = String(val);
+ var bChips = document.querySelectorAll('#sec5 .chip');
+ for(var i=0; i<bChips.length; i++){
+  var txt = bChips[i].textContent.replace(/[^0-9]/g,'');
+  if(txt === String(val)) bChips[i].classList.add('active');
+  else bChips[i].classList.remove('active');
+ }
+ window.appCalc();
+};
+
+window.appToggleCsvPreview = function(){
+ var p = $('csvPreview');
+ if(p.style.display === 'block'){
+  p.style.display = 'none';
+ } else {
+  p.textContent = buildCsvText();
+  p.style.display = 'block';
+ }
+};
+
+window.appCopyCsv = function(){
+ var csv = buildCsvText();
+ if(navigator.clipboard && navigator.clipboard.writeText){
+  navigator.clipboard.writeText(csv).then(function(){
+   $('exportStatus').textContent = '✓ 已複製目前區間 CSV 資料至剪貼簿';
+  }).catch(function(){
+   $('csvPreview').textContent = csv;
+   $('csvPreview').style.display = 'block';
+   $('exportStatus').textContent = '已顯示 CSV 內容於下方預覽框，可手動全選複製';
+  });
+ } else {
+  $('csvPreview').textContent = csv;
+  $('csvPreview').style.display = 'block';
+  $('exportStatus').textContent = '已顯示 CSV 內容於下方預覽框';
+ }
+};
+
+window.appExport = function(){
+ var rows = enrich(getFiltered());
+ var csv = buildCsvText();
+ var blob = new Blob(['﻿' + csv], {type:'text/csv;charset=utf-8;'});
+ var url = URL.createObjectURL(blob);
+ var a = document.createElement('a');
+ a.href = url;
+ a.download = 'taiwan_cpi_2016base_' + rows[0].year + '_' + rows[rows.length-1].year + '.csv';
+ document.body.appendChild(a);
+ a.click();
+ document.body.removeChild(a);
+ URL.revokeObjectURL(url);
+ $('exportStatus').textContent = '✓ 已匯出 ' + rows[0].year + '–' + rows[rows.length-1].year + ' 年 CSV 檔';
+};
+
+window.appMonthlyMode('rebased');
+window.appRender();
+window.appCalc();
+window.appYear(2025);
+})();
+</script>
+</body></html>
